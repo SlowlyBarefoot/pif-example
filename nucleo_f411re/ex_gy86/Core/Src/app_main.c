@@ -6,6 +6,9 @@
 #include <math.h>
 
 
+#define SEA_LEVEL		1031
+
+
 PifI2cPort g_i2c_port;
 PifLed g_led_l;
 PifTimerManager g_timer_1ms;
@@ -99,7 +102,7 @@ static uint32_t _taskMpu60x0(PifTask *pstTask)
 static void _evtBaroRead(float pressure, float temperature)
 {
 	pifLog_Printf(LT_NONE, "\nBaro Temp : %2f DegC", temperature);
-	pifLog_Printf(LT_NONE, "\nBaro : %2f hPa, %f m", pressure, getAltitude(pressure, 103100));
+	pifLog_Printf(LT_NONE, "\nBaro : %2f hPa, %f m", pressure, getAltitude(pressure, SEA_LEVEL));
 }
 
 BOOL appSetup()
