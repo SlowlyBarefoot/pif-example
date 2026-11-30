@@ -101,7 +101,7 @@ I   a sector took 1820us on average, 4350us at worst
 
 이 예제는 블록 계층까지다 — 512바이트 섹터를 읽고 쓴다. pif는 파일 시스템을 품지 않는다.
 
-그 위에 FAT을 올린 예제가 바로 옆에 있다: **[ex_sd_fatfs](../ex_sd_fatfs)**. 배선과 `board_sd.cpp`는 이 예제와 똑같고, `sd_diskio.cpp` 한 파일이 FatFs의 `disk_read`/`disk_write`를 `pifSd_Read`/`pifSd_Write`로 잇는다. `mount`/`ls`/`cat`/`write`/`mkfs` 같은 명령을 터미널에서 쓸 수 있다.
+그 위에 FAT을 올린 예제가 바로 옆에 있다: **[ex_sd_fatfs](../ex_sd_fatfs)**. 배선과 `board_sd.cpp`는 이 예제와 똑같고, pif의 `pif_fatfs.c` 한 파일이 FatFs의 `disk_read`/`disk_write`를 `pifSd_Read`/`pifSd_Write`로 잇는다. `mount`/`ls`/`cat`/`write`/`mkfs` 같은 명령을 터미널에서 쓸 수 있다.
 
 실제 펌웨어에서 쓰는 예는 `pif-flight`의 `source/flight/sdcard.c`다.
 

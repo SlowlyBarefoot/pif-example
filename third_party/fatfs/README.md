@@ -26,7 +26,7 @@ FAT 파일 시스템. pif는 파일 시스템을 품지 않으므로, SD 카드 
 | `get_fattime` | 파일에 찍을 시각 |
 | `ff_convert`, `ff_wtoupper` | `_USE_LFN`이 0이 아닐 때만 |
 
-보기: `arduino_due/ex_sd_fatfs/sd_diskio.cpp`.
+이 함수들은 pif가 `pif/source/storage/pif_fatfs.c`에 갖고 있다. `pif_conf.h`에 `PIF_USE_FATFS`를 켜고 `pifFatfs_AttachSd(0, card)`로 드라이브에 카드를 붙이면 된다. 보기: [`arduino_due/ex_sd_fatfs`](../../arduino_due/ex_sd_fatfs).
 
 ## 라이선스
 

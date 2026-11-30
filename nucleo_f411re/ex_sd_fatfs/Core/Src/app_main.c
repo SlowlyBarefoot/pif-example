@@ -2,6 +2,7 @@
 #include "board_sd.h"
 
 #include "ff.h"
+#include "storage/pif_fatfs.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -456,6 +457,7 @@ static int _CmdTest(int argc, char *argv[], const struct StPifLogCmdEntry *p_ent
 BOOL appSetup()
 {
 	s_p_card = boardSdGetCard();
+	pifFatfs_AttachSd(0, s_p_card);									/* drive 0 is this card */
 
 	if (!pifLog_UseCommand(32, c_psCmdTable, "\nSD> ")) return FALSE;	/* 32bytes */
 

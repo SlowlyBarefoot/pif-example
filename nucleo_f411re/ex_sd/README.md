@@ -231,7 +231,7 @@ I     a sector took 7360us on average, 49858us at worst
 
 이 예제는 블록 계층까지다 — 512바이트 섹터를 읽고 쓴다. pif는 파일 시스템을 품지 않는다.
 
-그 위에 FAT을 올린 예제가 같은 폴더에 있다: **[ex_sd_fatfs](../ex_sd_fatfs)**. `board_sd.c`는 이 예제에서 그대로 가져갔고, `sd_diskio.c` 한 파일이 FatFs의 `disk_read`/`disk_write`를 `pifSd_Read`/`pifSd_Write`로 잇는다. 그 파일은 버스도 보드도 모르므로 [arduino_due/ex_sd_fatfs](../../arduino_due/ex_sd_fatfs)의 것과 함수 본문이 같다. FatFs 소스는 `third_party/fatfs`에 한 벌만 두고 공유한다.
+그 위에 FAT을 올린 예제가 같은 폴더에 있다: **[ex_sd_fatfs](../ex_sd_fatfs)**. `board_sd.c`는 이 예제에서 그대로 가져갔고, pif의 `pif_fatfs.c` 한 파일이 FatFs의 `disk_read`/`disk_write`를 `pifSd_Read`/`pifSd_Write`로 잇는다. 그 파일은 버스도 보드도 모르므로 [arduino_due/ex_sd_fatfs](../../arduino_due/ex_sd_fatfs)도 같은 파일을 그대로 쓴다. FatFs 소스는 `third_party/fatfs`에 한 벌만 두고 공유한다.
 
 실제 펌웨어에서 쓰는 예는 `pif-flight`의 `source/flight/sdcard.c`다.
 

@@ -2,14 +2,14 @@
 
 SD/microSD 카드의 **FAT 파일 시스템**을 터미널에서 다루는 예제다. 마운트하고, 디렉터리를 보고, 파일을 쓰고 읽고 지우고, 포맷하고, 처리량을 재 본다.
 
-pif는 파일 시스템을 품지 않는다. `pif_sd`가 카드를 512바이트 섹터로 보여 주고, 그 위에 [FatFs](../../third_party/fatfs)를 얹는 데 필요한 것은 **섹터를 읽고 쓰는 함수 몇 개**뿐이다. 그게 이 예제의 요점이고, `sd_diskio.cpp` 한 파일(약 120줄)에 다 들어 있다.
+pif는 파일 시스템을 품지 않는다. `pif_sd`가 카드를 512바이트 섹터로 보여 주고, 그 위에 [FatFs](../../third_party/fatfs)를 얹는 데 필요한 것은 **섹터를 읽고 쓰는 함수 몇 개**뿐이다. 그 몇 개가 pif의 `pif_fatfs.c`(약 130줄)에 들어 있으므로, 이 예제가 직접 만드는 연결부는 없다. `pif_conf.h`에 `PIF_USE_FATFS`를 켜고 `pifFatfs_AttachSd(0, card)`로 드라이브에 카드를 붙이면 끝이다.
 
 ```
 app_main.cpp            CLI: mount / ls / cat / write / rm / free / mkfs / test / date
       |
     FatFs               f_mount, f_open, f_read, f_write, ... (third_party/fatfs)
       |
-sd_diskio.cpp           disk_read, disk_write, disk_ioctl, get_fattime  <- 이 예제가 만든 유일한 연결부
+pif_fatfs.c             disk_read, disk_write, disk_ioctl, get_fattime  <- pif가 주는 연결부
       |
     PifSd               pifSd_Read() / pifSd_Write()
       |
@@ -35,9 +35,9 @@ pif_sd_spi -> SPI0 (ICSP 헤더)
 
 ## 2. 파일 시스템을 올리는 데 필요한 것
 
-FatFs가 매체에 요구하는 것은 `diskio.h`에 선언된 함수들이다. `sd_diskio.cpp`가 그걸 `pifSd_` 함수로 답한다.
+FatFs가 매체에 요구하는 것은 `diskio.h`에 선언된 함수들이다. pif의 `pif_fatfs.c`가 그걸 `pifSd_` 함수로 답한다. 응용이 할 일은 `pifFatfs_AttachSd(0, card)`로 드라이브 번호에 카드를 알려 주는 것뿐이고, 카드를 깨우는 일은 `f_mount()`가 `disk_initialize()`를 거쳐 알아서 한다.
 
-| FatFs가 부르는 것 | `sd_diskio.cpp`가 하는 일 |
+| FatFs가 부르는 것 | `pif_fatfs.c`가 하는 일 |
 |---|---|
 | `disk_status` | 시작된 카드가 있나 (`_type != PIF_SDT_NONE`) |
 | `disk_initialize` | `pifSd_Start()` — 카드를 깨우고 종류·용량을 알아낸다 |
@@ -47,7 +47,7 @@ FatFs가 매체에 요구하는 것은 `diskio.h`에 선언된 함수들이다. 
 | `get_fattime` | `pif_datetime` — `date` 명령(`pifLog_CmdDate`)이 맞춰 주는 시계 |
 | `ff_convert`, `ff_wtoupper` | 긴 이름의 코드 페이지 변환 (아래) |
 
-`disk_read`/`disk_write`가 그대로 `pifSd_Read`/`pifSd_Write`인 이유는 둘의 계약이 같기 때문이다 — 512바이트 섹터, 시작 섹터와 개수, 성공/실패. **`sd_diskio.cpp`는 카드가 어느 버스에 있는지 모른다.** 그래서 핀이 있는 보드라면 이 파일을 한 글자도 고치지 않고 `pif_sd_sdio` 위에서 돌아간다.
+`disk_read`/`disk_write`가 그대로 `pifSd_Read`/`pifSd_Write`인 이유는 둘의 계약이 같기 때문이다 — 512바이트 섹터, 시작 섹터와 개수, 성공/실패. **`pif_fatfs.c`는 카드가 어느 버스에 있는지 모른다.** 그래서 핀이 있는 보드는 이 파일을 한 글자도 고치지 않고 `pif_sd_sdio` 위에서 돌아가고, 실제로 [nucleo_f411re/ex_sd_fatfs](../../nucleo_f411re/ex_sd_fatfs)가 같은 파일을 그대로 쓴다.
 
 `CTRL_SYNC`가 그냥 `RES_OK`인 것도 pif 쪽 계약 덕이다. `pifSd_Write()`는 카드가 **저장을 끝낼 때까지** 기다린 뒤 돌아오므로, 따로 비울 캐시가 없다.
 
@@ -55,7 +55,7 @@ FatFs가 매체에 요구하는 것은 `diskio.h`에 선언된 함수들이다. 
 
 FatFs 소스는 [`third_party/fatfs`](../../third_party/fatfs)에 업스트림 그대로 있고, 모든 보드가 공유한다. 설정은 **예제 폴더의 `ffconf.h`**가 가진다(`pif_conf.h`와 같은 방식). 그래서 보드마다 다르게 정할 수 있다.
 
-긴 파일 이름을 켰다(`_USE_LFN 1`, `_MAX_LFN 64`). 업스트림은 이때 `option/ccsbcs.c`로 코드 페이지와 유니코드 대문자 표를 가져오는데, 그 두 표는 여기 없다. 이 예제가 쓰는 이름은 ASCII이고 0x80 아래에서는 코드 페이지와 유니코드가 같으므로, `sd_diskio.cpp`가 ASCII 범위만 변환하는 `ff_convert()`/`ff_wtoupper()`를 준다. PC에서 0x7F를 넘는 바이트가 든 이름으로 넣은 파일은 8.3 별칭으로 보이는데, `ls`가 덜 예쁜 것뿐이다.
+긴 파일 이름을 켰다(`_USE_LFN 1`, `_MAX_LFN 64`). 업스트림은 이때 `option/ccsbcs.c`로 코드 페이지와 유니코드 대문자 표를 가져오는데, 그 두 표는 여기 없다. 이 예제가 쓰는 이름은 ASCII이고 0x80 아래에서는 코드 페이지와 유니코드가 같으므로, `pif_fatfs.c`가 ASCII 범위만 변환하는 `ff_convert()`/`ff_wtoupper()`를 준다(표를 제대로 쓰고 싶으면 `PIF_FATFS_NO_CONVERT`로 끄고 업스트림 것을 넣으면 된다). PC에서 0x7F를 넘는 바이트가 든 이름으로 넣은 파일은 8.3 별칭으로 보이는데, `ls`가 덜 예쁜 것뿐이다.
 
 ## 3. Sloeber 프로젝트
 

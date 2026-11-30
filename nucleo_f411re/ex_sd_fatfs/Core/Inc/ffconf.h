@@ -24,7 +24,7 @@
 #define _CODE_PAGE	437
 #define	_USE_LFN	1			/* long file names, with a static working buffer. Only one task may use it at a
 								   time, which _FS_REENTRANT below says is so. It needs ff_convert() and
-								   ff_wtoupper(), which sd_diskio.c gives */
+								   ff_wtoupper(), which pif_fatfs.c of pif gives */
 #define	_MAX_LFN	64			/* FILINFO holds fname[_MAX_LFN + 1], so this is what a name costs wherever one
 								   is kept. 64 is long enough to read what a PC wrote; the template's 255 would
 								   cost 192 bytes more in every FILINFO */
@@ -45,7 +45,7 @@
 /* System */
 #define	_FS_TINY	0
 #define _FS_EXFAT	0			/* cards up to 32GB come as FAT32; format a larger one as FAT32 */
-#define _FS_NORTC	0			/* get_fattime() in sd_diskio.c reads the clock of pif, which the "date"
+#define _FS_NORTC	0			/* get_fattime() in pif_fatfs.c of pif reads the clock of pif, which the "date"
 								   command sets */
 #define	_FS_LOCK	0
 #define _FS_REENTRANT	0		/* one task uses the card */

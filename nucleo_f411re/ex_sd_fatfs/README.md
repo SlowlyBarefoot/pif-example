@@ -6,7 +6,7 @@ SD 카드 위에 **FAT 파일 시스템**을 올리고, 시리얼 콘솔에서 �
 
 `board_sd.h`만 한 줄 다르다 — 이 예제의 기본값은 `SD_BUS_SPI`이고 ex_sd는 `SD_BUS_SDIO`로 두었다.
 
-Arduino Due에도 같은 예제가 있다([arduino_due/ex_sd_fatfs](../../arduino_due/ex_sd_fatfs)). 두 보드의 `sd_diskio`는 **함수 본문이 같다** — `pif_sd`가 버스와 보드를 가리지 않는 얼굴을 갖고 있기 때문이고, 이 예제가 보여주려는 것이 그것이다. 실제로 다른 것은 두 가지뿐이다: 주석 모양(Due 쪽은 C++이라 `//`), 그리고 `get_fattime()`이 `pif_datetime`을 읽는 방법 — C++은 volatile 구조체를 그냥 복사해 주지 않아 Due 쪽에만 캐스트가 있다.
+Arduino Due에도 같은 예제가 있다([arduino_due/ex_sd_fatfs](../../arduino_due/ex_sd_fatfs)). 두 보드가 FatFs를 카드에 잇는 데 쓰는 것은 **pif의 같은 파일 하나**, `pif/source/storage/pif_fatfs.c`다. 한때는 보드마다 `sd_diskio`를 한 벌씩 들고 있었는데 함수 본문이 같았고, 같을 수밖에 없는 이유 — `pif_sd`가 버스와 보드를 가리지 않는 얼굴을 갖고 있다는 것 — 가 바로 이 예제가 보여주려는 것이었다. 그래서 pif로 올렸다. 응용이 하는 일은 `pifFatfs_AttachSd(0, card)` 한 줄이다.
 
 ## 1. 층층이 무엇이 무엇을 하는가
 
@@ -15,7 +15,7 @@ app_main.c          ls / cat / write / rm / mkfs / test 명령
   ↓ f_open, f_read, f_write, f_readdir ...
 ff.c (FatFs R0.12c) FAT12/16/32, 긴 파일 이름            ← pif-example/third_party/fatfs (공용, 손대지 않음)
   ↓ disk_read, disk_write, disk_ioctl, get_fattime
-sd_diskio.c         FatFs ↔ pif를 잇는 전부             ← 보드·버스를 모른다
+pif_fatfs.c         FatFs ↔ pif를 잇는 전부             ← pif가 준다. 보드·버스를 모른다
   ↓ pifSd_Read, pifSd_Write
 pif_sd              카드의 공통 얼굴
   ↓
@@ -24,7 +24,7 @@ pif_sd_spi  또는  pif_sd_sdio
 board_sd.c          SPI2 또는 SDIO 레지스터               ← 보드마다 다른 유일한 파일
 ```
 
-`sd_diskio.c`에 버스를 묻는 `#if`가 하나도 없다는 점이 이 구조의 요점이다.
+`pif_fatfs.c`에 버스를 묻는 `#if`가 하나도 없다는 점이 이 구조의 요점이다. 그래서 그 파일이 예제가 아니라 pif에 있을 수 있다.
 
 ## 2. 버스 고르기
 
@@ -51,7 +51,7 @@ FAT 한 겹이 [ex_sd](../ex_sd)보다 플래시 약 13KB, RAM 약 3.8KB를 더 
 
 보드마다 다른 것은 설정 파일 [Core/Inc/ffconf.h](Core/Inc/ffconf.h) 하나뿐이다. 켜 둔 것:
 
-- `_USE_LFN 1`, `_MAX_LFN 64` — 긴 파일 이름. PC가 쓴 이름을 그대로 읽는다. FatFs가 요구하는 `ff_convert()`와 `ff_wtoupper()`는 `sd_diskio.c`가 준다(ASCII 범위만, 그 이유는 그 파일의 주석에).
+- `_USE_LFN 1`, `_MAX_LFN 64` — 긴 파일 이름. PC가 쓴 이름을 그대로 읽는다. FatFs가 요구하는 `ff_convert()`와 `ff_wtoupper()`는 `pif_fatfs.c`가 준다(ASCII 범위만, 그 이유는 그 파일의 주석에).
 - `_USE_STRFUNC 1` — `f_gets`와 `f_printf`. `cat`과 `write`가 이것으로 만들어졌다.
 - `_USE_MKFS 1` — `mkfs yes`로 빈 카드를 포맷할 수 있다.
 - `_FS_NORTC 0` — 파일 날짜를 pif의 시계에서 가져온다. `date` 명령으로 맞춘다.

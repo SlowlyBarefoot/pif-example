@@ -182,6 +182,11 @@
 			<locationURI>PARENT-3-PROJECT_LOC/pif/include/monitor/pif_collect_signal.h</locationURI>
 		</link>
 		<link>
+			<name>pif/include/storage/pif_fatfs.h</name>
+			<type>1</type>
+			<locationURI>PARENT-3-PROJECT_LOC/pif/include/storage/pif_fatfs.h</locationURI>
+		</link>
+		<link>
 			<name>pif/include/storage/pif_sd.h</name>
 			<type>1</type>
 			<locationURI>PARENT-3-PROJECT_LOC/pif/include/storage/pif_sd.h</locationURI>
@@ -255,6 +260,11 @@
 			<name>pif/source/monitor/pif_collect_signal.c</name>
 			<type>1</type>
 			<locationURI>PARENT-3-PROJECT_LOC/pif/source/monitor/pif_collect_signal.c</locationURI>
+		</link>
+		<link>
+			<name>pif/source/storage/pif_fatfs.c</name>
+			<type>1</type>
+			<locationURI>PARENT-3-PROJECT_LOC/pif/source/storage/pif_fatfs.c</locationURI>
 		</link>
 		<link>
 			<name>pif/source/storage/pif_sd.c</name>

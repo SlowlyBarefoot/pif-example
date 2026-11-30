@@ -44,4 +44,11 @@
 //#define PIF_PWM_MAX_DUTY					1000
 
 
+// -------- pif_fatfs ---------------------------
+
+// FatFs on the card through pifSd_, in pif/source/storage/pif_fatfs.c. It also answers get_fattime() and,
+// with _USE_LFN, ff_convert() and ff_wtoupper(), which FatFs has no other way to reach.
+#define PIF_USE_FATFS
+
+
 #endif  // PIF_CONF_H
