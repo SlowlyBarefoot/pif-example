@@ -85,7 +85,7 @@ BOOL portSetup()
     g_i2c_port.act_write = actI2cWrite;
 
     if (!pifSsd1306_Init(&g_ssd1306, PIF_ID_AUTO, &g_i2c_port, PIF_SSD1306_I2C_ADDR, NULL,
-    		SSD1306_WIDTH, SSD1306_HEIGHT)) return FALSE;
+    		SSD1306_CHIP_SSD1306, SSD1306_WIDTH, SSD1306_HEIGHT)) return FALSE;
     g_ssd1306._p_device->max_transfer_size = I2C_MAX_TRANSFER_SIZE;
     if (!pifSsd1306_Begin(&g_ssd1306)) return FALSE;
 	return TRUE;
