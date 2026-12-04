@@ -2,9 +2,9 @@
 
 SD 카드 위에 **FAT 파일 시스템**을 올리고, 시리얼 콘솔에서 파일을 다루는 예제다. `ls`, `cat`, `write`, `rm`, `mkfs`, `test` 명령이 있다.
 
-같은 폴더의 [ex_sd](../ex_sd)는 섹터만 읽고 쓴다. 이 예제는 그 위에 FatFs R0.12c를 얹은 것이고, 카드를 다루는 부분 `board_sd.c`는 **ex_sd의 것과 바이트까지 같은 파일**이다. SPI와 SDIO 두 버스 모두 쓸 수 있다. `.ioc`에도 양쪽이 다 들어 있으므로 핀은 CubeMX가 쥐고 있고, `board_sd.c`는 `main.c`의 `hspi2` 핸들과 `stm32f4xx_hal_msp.c`의 `HAL_SD_MspInit()`을 그대로 쓴다.
+같은 폴더의 [ex_sd](../ex_sd)는 섹터만 읽고 쓴다. 이 예제는 그 위에 FatFs R0.12c를 얹은 것이고, 카드를 다루는 부분은 `port_main.c`의 SD 절에 있고 **ex_sd의 것과 한 글자도 다르지 않다**. SPI와 SDIO 두 버스 모두 쓸 수 있다. `.ioc`에도 양쪽이 다 들어 있으므로 핀은 CubeMX가 쥐고 있고, `port_main.c`는 `main.c`의 `hspi2` 핸들과 `stm32f4xx_hal_msp.c`의 `HAL_SD_MspInit()`을 그대로 쓴다.
 
-`board_sd.h`만 한 줄 다르다 — 이 예제의 기본값은 `SD_BUS_SPI`이고 ex_sd는 `SD_BUS_SDIO`로 두었다.
+`port_main.c`에서 ex_sd와 다른 것은 로그 버퍼뿐이다 — 명령 하나가 여러 줄을 쏟아내므로 `pifLog_InitHeap(4096)`을 쓴다. 버스 기본값은 두 예제 모두 `SD_BUS_SDIO`다.
 
 Arduino Due에도 같은 예제가 있다([arduino_due/ex_sd_fatfs](../../arduino_due/ex_sd_fatfs)). 두 보드가 FatFs를 카드에 잇는 데 쓰는 것은 **pif의 같은 파일 하나**, `pif/source/storage/pif_fatfs.c`다. 한때는 보드마다 `sd_diskio`를 한 벌씩 들고 있었는데 함수 본문이 같았고, 같을 수밖에 없는 이유 — `pif_sd`가 버스와 보드를 가리지 않는 얼굴을 갖고 있다는 것 — 가 바로 이 예제가 보여주려는 것이었다. 그래서 pif로 올렸다. 응용이 하는 일은 `pifFatfs_AttachSd(0, card)` 한 줄이다.
 
@@ -21,14 +21,14 @@ pif_sd              카드의 공통 얼굴
   ↓
 pif_sd_spi  또는  pif_sd_sdio
   ↓ act_select / act_transfer    또는   act_command / act_read / act_write
-board_sd.c          SPI2 또는 SDIO 레지스터               ← 보드마다 다른 유일한 파일
+port_main.c         SPI2 또는 SDIO 레지스터               ← 보드마다 다른 유일한 파일
 ```
 
 `pif_fatfs.c`에 버스를 묻는 `#if`가 하나도 없다는 점이 이 구조의 요점이다. 그래서 그 파일이 예제가 아니라 pif에 있을 수 있다.
 
 ## 2. 버스 고르기
 
-[Core/Inc/board_sd.h](Core/Inc/board_sd.h)의 한 줄을 바꾸거나 컴파일러에 `-DSD_BUS=SD_BUS_SDIO`를 넘긴다. 핀 연결과 두 버스의 차이는 [ex_sd의 README](../ex_sd/README.md) 2·3장에 있다. 거기서 달라지는 것이 없으니, SDIO를 쓸 때 걸리는 것들도 그대로다:
+[Core/Inc/app_port.h](Core/Inc/app_port.h)의 한 줄을 바꾸거나 컴파일러에 `-DSD_BUS=SD_BUS_SDIO`를 넘긴다. 핀 연결과 두 버스의 차이는 [ex_sd의 README](../ex_sd/README.md) 2·3장에 있다. 거기서 달라지는 것이 없으니, SDIO를 쓸 때 걸리는 것들도 그대로다:
 
 - `main.c`의 `MX_SDIO_SD_Init()`은 `USER CODE BEGIN SDIO_Init 0`의 `return;`으로 막혀 있다. `HAL_SD_Init()`이 돌면 카드 식별을 둘이 하게 되고, 실패 시 `Error_Handler()`가 pif 시작 전에 보드를 멈춘다.
 - 운용 클럭은 Debug 12MHz, Release 24MHz다. 폴링으로 FIFO를 퍼 나르는 루프가 `-O0`에서 24MHz를 못 따라간다.
@@ -127,4 +127,4 @@ cd Debug && make -j4 all
 
 `Debug/`의 makefile 조각은 IDE가 만든 것인데, `Core/fatfs/subdir.mk`만 손으로 썼다 — 컴파일러 옵션은 다른 조각에서 그대로 가져왔다. IDE에서 한 번 빌드하면 IDE가 다시 만든다.
 
-`ex_sd.ioc` 대신 [ex_sd_fatfs.ioc](ex_sd_fatfs.ioc)를 쓴다. CubeMX가 SPI2와 그 핀을 갖고 있고 `board_sd.c`는 `main.c`의 `hspi2` 핸들을 그대로 쓰므로, CubeMX에서 핀을 옮기면 이 예제에도 따라 옮겨진다.
+`ex_sd.ioc` 대신 [ex_sd_fatfs.ioc](ex_sd_fatfs.ioc)를 쓴다. CubeMX가 SPI2와 그 핀을 갖고 있고 `port_main.c`는 `main.c`의 `hspi2` 핸들을 그대로 쓰므로, CubeMX에서 핀을 옮기면 이 예제에도 따라 옮겨진다.

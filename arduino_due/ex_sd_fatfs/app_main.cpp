@@ -1,5 +1,4 @@
 #include "app_port.h"
-#include "board_sd.h"
 
 #include "ff.h"
 #include "storage/pif_fatfs.h"

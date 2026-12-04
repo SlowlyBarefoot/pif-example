@@ -1,5 +1,4 @@
 #include "app_port.h"
-#include "board_sd.h"
 
 #include "ff.h"
 #include "storage/pif_fatfs.h"
@@ -17,7 +16,7 @@
 
 PifTimerManager g_timer_1ms;
 
-PifTimer* g_timer_led;
+PifTimer *g_timer_led;
 
 static PifSd *s_p_card;
 static FATFS s_fs;

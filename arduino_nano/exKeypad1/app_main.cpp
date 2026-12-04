@@ -11,23 +11,31 @@ const char c_cKeys[ROWS * COLS] = {
 };
 
 
-static void _evtKeypadPressed(char cChar)
+static void _evtKeypadPressed(PifKeypad *p_keypad, char cChar)
 {
+	(void)p_keypad;
+
 	pifLog_Printf(LT_INFO, "Keypad:Pressed %c", cChar);
 }
 
-static void _evtKeypadReleased(char cChar, uint32_t unOnTime)
+static void _evtKeypadReleased(PifKeypad *p_keypad, char cChar, uint32_t unOnTime)
 {
+	(void)p_keypad;
+
 	pifLog_Printf(LT_INFO, "Keypad:Released %c T:%lu", cChar, unOnTime);
 }
 
-static void _evtKeypadLongPressed(char cChar, uint32_t unOnTime)
+static void _evtKeypadLongPressed(PifKeypad *p_keypad, char cChar, uint32_t unOnTime)
 {
+	(void)p_keypad;
+
 	pifLog_Printf(LT_INFO, "Keypad:LongPressed %c T:%lu", cChar, unOnTime);
 }
 
-static void _evtKeypadDoublePressed(char cChar)
+static void _evtKeypadDoublePressed(PifKeypad *p_keypad, char cChar)
 {
+	(void)p_keypad;
+
 	pifLog_Printf(LT_INFO, "Keypad:DoublePressed %c", cChar);
 }
 

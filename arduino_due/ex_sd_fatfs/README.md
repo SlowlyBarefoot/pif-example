@@ -20,7 +20,7 @@ pif_sd_spi -> SPI0 (ICSP 헤더)
 
 ## 1. 연결
 
-[ex_sd](../ex_sd)와 똑같다. `board_sd.cpp`도 같은 파일이다.
+[ex_sd](../ex_sd)와 똑같다. `port_main.cpp`의 SD 연결부도 같은 코드다.
 
 | 카드 | Due 핀 | SAM3X8E |
 |---|---|---|

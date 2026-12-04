@@ -1,5 +1,4 @@
 #include "app_port.h"
-#include "board_sd.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -10,7 +9,7 @@
 
 PifTimerManager g_timer_1ms;
 
-PifTimer* g_timer_led;
+PifTimer *g_timer_led;
 
 static PifSd *s_p_card;
 static uint8_t s_buf[PIF_SD_SECTOR_SIZE], s_save[PIF_SD_SECTOR_SIZE];

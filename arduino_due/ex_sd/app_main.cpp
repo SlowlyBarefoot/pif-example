@@ -1,5 +1,4 @@
 #include "app_port.h"
-#include "board_sd.h"
 
 #include <string.h>
 

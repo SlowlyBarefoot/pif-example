@@ -31,8 +31,10 @@ static uint32_t taskLedToggle(PifTask *pstTask)
 	return 0;
 }
 
-static void actKeypadAcquire(uint16_t *pusState)
+static void actKeypadAcquire(PifKeypad *p_keypad, uint16_t *pusState)
 {
+	(void)p_keypad;
+
 	int row, col, i, block, cell;
 
 	for (i = col = 0; col < COLS; col++) {

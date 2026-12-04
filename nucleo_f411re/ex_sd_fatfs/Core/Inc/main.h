@@ -75,7 +75,7 @@ void Error_Handler(void);
 /* USER CODE BEGIN Private defines */
 extern TIM_HandleTypeDef htim2;
 
-/* SPI2 is the card's bus in an SD_BUS_SPI build. MX_SPI2_Init() of main.c owns it, so board_sd.c uses this
+/* SPI2 is the card's bus in an SD_BUS_SPI build. MX_SPI2_Init() of main.c owns it, so port_main.c uses this
  * handle rather than one of its own: the pins then live in ex_sd.ioc alone and a regeneration cannot leave
  * the two disagreeing. */
 extern SPI_HandleTypeDef hspi2;

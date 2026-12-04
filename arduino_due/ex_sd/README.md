@@ -11,7 +11,7 @@ app_main.cpp          pifSd_Start() / pifSd_Read() / pifSd_Write()
       |
 pif_sd_spi           (버스 모듈. SDIO 쪽은 pif_sd_sdio)
       |
-board_sd.cpp: SPI 라이브러리
+port_main.cpp: SPI 라이브러리
       |
 SPI0 (ICSP 헤더)
 ```
@@ -46,7 +46,7 @@ SDIO가 필요하면 Nucleo-F411RE 예제를 본다. 그 보드는 여섯 선이
 | VCC | 3.3V | |
 | GND | GND | |
 
-- CS는 `board_sd.cpp`의 `SD_SPI_CS_PIN`이다. D9를 고른 이유는 SPI 역할이 없는 평범한 디지털 핀이라서다. D4, D10, D52, 78번은 SPI 라이브러리가 하드웨어 칩셀렉트로 쓰는 핀이므로 피했다.
+- CS는 `port_main.cpp`의 `SD_SPI_CS_PIN`이다. D9를 고른 이유는 SPI 역할이 없는 평범한 디지털 핀이라서다. D4, D10, D52, 78번은 SPI 라이브러리가 하드웨어 칩셀렉트로 쓰는 핀이므로 피했다.
 - 클럭은 `act_set_clock`이 바꾼다. 시작은 400kHz(분주 210), 카드를 찾은 뒤 21MHz(분주 4)다. Due의 SPI 클럭은 `MCK / 분주`이고 MCK가 84MHz라서 25MHz 아래의 가장 빠른 단계가 21MHz다.
 
 **Due의 모든 핀은 3.3V다.** 5V 레귤레이터와 레벨 시프터가 달린 "Arduino SD 쉴드"류 모듈을 3.3V로 쓰면 시프터가 동작하지 않는 것이 흔하다. 3.3V 직결용 microSD 브레이크아웃을 쓰는 쪽이 확실하다.
@@ -101,7 +101,7 @@ I   a sector took 1820us on average, 4350us at worst
 
 이 예제는 블록 계층까지다 — 512바이트 섹터를 읽고 쓴다. pif는 파일 시스템을 품지 않는다.
 
-그 위에 FAT을 올린 예제가 바로 옆에 있다: **[ex_sd_fatfs](../ex_sd_fatfs)**. 배선과 `board_sd.cpp`는 이 예제와 똑같고, pif의 `pif_fatfs.c` 한 파일이 FatFs의 `disk_read`/`disk_write`를 `pifSd_Read`/`pifSd_Write`로 잇는다. `mount`/`ls`/`cat`/`write`/`mkfs` 같은 명령을 터미널에서 쓸 수 있다.
+그 위에 FAT을 올린 예제가 바로 옆에 있다: **[ex_sd_fatfs](../ex_sd_fatfs)**. 배선과 `port_main.cpp`의 SD 연결부는 이 예제와 똑같고, pif의 `pif_fatfs.c` 한 파일이 FatFs의 `disk_read`/`disk_write`를 `pifSd_Read`/`pifSd_Write`로 잇는다. `mount`/`ls`/`cat`/`write`/`mkfs` 같은 명령을 터미널에서 쓸 수 있다.
 
 실제 펌웨어에서 쓰는 예는 `pif-flight`의 `source/flight/sdcard.c`다.
 

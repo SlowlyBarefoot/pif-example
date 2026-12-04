@@ -181,7 +181,7 @@ static void MX_SDIO_SD_Init(void)
 
   /* The card belongs to pif_sd_sdio, which carries the whole identification sequence itself, and two drivers
    * cannot both own one card. So HAL_SD_Init() must not run, and this is the one place it is called from.
-   * What this example does take from CubeMX is the pin setup, HAL_SD_MspInit(), which board_sd.c calls.
+   * What this example does take from CubeMX is the pin setup, HAL_SD_MspInit(), which port_main.c calls.
    *
    * Leaving this to run is what kills the board outright: HAL_SD_Init() failing sends main() into
    * Error_Handler(), which is __disable_irq() and an empty loop -- before pif_Init(), so there is no log and

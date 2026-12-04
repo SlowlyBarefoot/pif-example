@@ -2,7 +2,7 @@
 
 SD/microSD 카드를 **SPI**와 **SDIO** 두 버스 중 어느 쪽으로든 붙여 보는 예제다. 카드를 깨우고, 무엇인지 알아내고, 섹터를 읽고 쓴다.
 
-핵심은 `app_main.c`가 **버스를 모른다**는 것이다. `pif_sd`가 카드를 `PifSd` 하나로 보여 주고, `pif_sd_spi`와 `pif_sd_sdio`가 그것을 각자의 버스로 채운다. 그래서 `board_sd.h`의 `SD_BUS` 한 줄을 바꾸면 응용 코드는 한 글자도 건드리지 않고 버스가 바뀐다.
+핵심은 `app_main.c`가 **버스를 모른다**는 것이다. `pif_sd`가 카드를 `PifSd` 하나로 보여 주고, `pif_sd_spi`와 `pif_sd_sdio`가 그것을 각자의 버스로 채운다. 그래서 `app_port.h`의 `SD_BUS` 한 줄을 바꾸면 응용 코드는 한 글자도 건드리지 않고 버스가 바뀐다.
 
 ```
 app_main.c            pifSd_Start() / pifSd_Read() / pifSd_Write()
@@ -13,7 +13,7 @@ app_main.c            pifSd_Start() / pifSd_Read() / pifSd_Write()
   |                               |
 pif_sd_spi                   pif_sd_sdio
   |                               |
-board_sd.c: HAL_SPI          board_sd.c: SDIO 레지스터
+port_main.c: HAL_SPI         port_main.c: SDIO 레지스터
   |                               |
 SPI2 (PB10/PC2/PC3)          PC8~PC12, PD2
 ```
@@ -22,7 +22,7 @@ Arduino Due 쪽에도 같은 응용을 쓰는 예제가 있다([arduino_due/ex_s
 
 ## 1. 버스 고르기
 
-`Core/Inc/board_sd.h`에서 고른다.
+`Core/Inc/app_port.h`에서 고른다.
 
 ```c
 #define SD_BUS				SD_BUS_SPI		// 또는 SD_BUS_SDIO
@@ -60,9 +60,9 @@ Arduino Due 쪽에도 같은 응용을 쓰는 예제가 있다([arduino_due/ex_s
 
 카드는 커맨드·응답·데이터 한 묶음 동안 CS가 계속 낮아야 하므로, 하드웨어 NSS를 쓰지 않고 GPIO로 직접 내린다.
 
-**SPI2는 CubeMX의 것이다.** 핀은 `ex_sd.ioc`에, 주변장치 초기화는 `main.c`의 `MX_SPI2_Init()`에, 핀 설정은 `stm32f4xx_hal_msp.c`의 `HAL_SPI_MspInit()`에 있다. `board_sd.c`는 그 어느 것도 다시 하지 않고 `main.c`의 `hspi2` 핸들을 그대로 쓴다. 그래서 CubeMX에서 핀을 옮기면 이 파일에도 따라 옮겨지고, 재생성이 둘을 어긋나게 만들 수 없다. 손으로 맞춰야 하는 것은 CS 핀 하나뿐인데(`board_sd.c`의 `SD_SPI_CS_PIN`), CubeMX에서 PB12에 GPIO 라벨을 주면 `main.h`에 `SD_CS_Pin`이 생겨 그것도 없어진다.
+**SPI2는 CubeMX의 것이다.** 핀은 `ex_sd.ioc`에, 주변장치 초기화는 `main.c`의 `MX_SPI2_Init()`에, 핀 설정은 `stm32f4xx_hal_msp.c`의 `HAL_SPI_MspInit()`에 있다. `port_main.c`는 그 어느 것도 다시 하지 않고 `main.c`의 `hspi2` 핸들을 그대로 쓴다. 그래서 CubeMX에서 핀을 옮기면 이 파일에도 따라 옮겨지고, 재생성이 둘을 어긋나게 만들 수 없다. 손으로 맞춰야 하는 것은 CS 핀 하나뿐인데(`port_main.c`의 `SD_SPI_CS_PIN`), CubeMX에서 PB12에 GPIO 라벨을 주면 `main.h`에 `SD_CS_Pin`이 생겨 그것도 없어진다.
 
-`board_sd.c`에 남은 것은 SPI 포트만으로는 안 되는 두 가지다 — CS를 올려 두는 것, 그리고 카드를 찾기 전의 느린 클럭. `.ioc`는 `MX_SPI2_Init()`에 21MHz를 시키는데 CMD0에는 너무 빠르므로, 첫 바이트가 나가기 전에 분주를 되돌린다.
+`port_main.c`의 SD 부분에 남은 것은 SPI 포트만으로는 안 되는 두 가지다 — CS를 올려 두는 것, 그리고 카드를 찾기 전의 느린 클럭. `.ioc`는 `MX_SPI2_Init()`에 21MHz를 시키는데 CMD0에는 너무 빠르므로, 첫 바이트가 나가기 전에 분주를 되돌린다.
 
 클럭은 `act_set_clock`이 바꾼다. SPI2는 APB1(42MHz)에 있으므로 분주 /128이 328kHz(카드를 찾기 전 한계인 400kHz 아래), /2가 21MHz(기본 속도 모드의 25MHz 아래 가장 빠른 단계)다.
 
@@ -85,7 +85,7 @@ PD2는 LQFP64에 **있다.** 이 패키지에서 포트 D 중 본딩된 유일�
 
 CMD와 DAT 선에는 풀업이 필요하다. CubeMX는 풀업 없음으로 생성하는데(소켓이나 모듈이 자기 풀업을 갖는 것이 보통이라 그것이 맞다), 맨 점퍼선으로도 올라오도록 `stm32f4xx_hal_msp.c`의 `USER CODE BEGIN SDIO_MspInit 1` 블록에서 내부 풀업을 켠다. 재생성에도 살아남는 자리다. CubeMX에서 이 핀들에 Pull-up을 주면 그 블록은 지워도 된다. 내부 풀업은 약하므로 10k~50k 외부 풀업이 있는 쪽이 여전히 좋다.
 
-**SDIO도 CubeMX의 것이다.** 핀은 `ex_sd.ioc`에, 핀 설정은 `stm32f4xx_hal_msp.c`의 `HAL_SD_MspInit()`에 있다. `board_sd.c`는 그것을 **그대로 불러 쓰고** 핀을 다시 설정하지 않는다 — SPI2와 같은 이유다.
+**SDIO도 CubeMX의 것이다.** 핀은 `ex_sd.ioc`에, 핀 설정은 `stm32f4xx_hal_msp.c`의 `HAL_SD_MspInit()`에 있다. `port_main.c`는 그것을 **그대로 불러 쓰고** 핀을 다시 설정하지 않는다 — SPI2와 같은 이유다.
 
 ### HAL_SD_Init()은 돌지 않아야 한다
 
@@ -136,7 +136,7 @@ SDIO는 **PLL48CLK**에서 클럭을 받고, 그 값이 48MHz여야 한다. `ex_
 | **-O0** (STM32CubeIDE의 Debug) | **42** | 약 4.8µs | 못 따라감 → RXOVERR |
 | -Os (Release) | 11 | 약 1.7µs | 따라감 |
 
-`-O0`은 바이트를 쪼갤 때마다 스택을 다시 읽는다. 그래서 기본값은 **12MHz**다 — Release에서만 되는 예제는 함정이기 때문이다. Release로 빌드한다면 `board_sd.c`의 `SD_SDIO_CARD_CLOCK`을 `24000000`으로 올려도 된다.
+`-O0`은 바이트를 쪼갤 때마다 스택을 다시 읽는다. 그래서 기본값은 **12MHz**다 — Release에서만 되는 예제는 함정이기 때문이다. Release로 빌드한다면 `port_main.c`의 `SD_SDIO_CARD_CLOCK`을 `24000000`으로 올려도 된다.
 
 하드웨어 흐름 제어를 켜서 해결할 일이 아니다. 그건 FIFO가 찰 때 클럭을 멈춰 주지만, ST의 errata가 쓰지 말라고 한 바로 그 기능이다(아래).
 
@@ -148,7 +148,7 @@ ST **ES0287 erratum 2.3.1 "SDIO hardware flow control"**: `SDIO_CLKCR` bit 14를
 
 ### 포트가 하는 일
 
-`pif_sd_sdio`가 프로토콜(CMD0 → CMD8 → ACMD41 → CMD2 → CMD3 → CMD9 → CMD7 → CMD16 → ACMD6 순서, CSD 해석, RCA 관리)을 가지고, 하드웨어 원시 동작 네 개만 포트에 요구한다. `board_sd.c`가 그 네 개를 레지스터로 구현한다.
+`pif_sd_sdio`가 프로토콜(CMD0 → CMD8 → ACMD41 → CMD2 → CMD3 → CMD9 → CMD7 → CMD16 → ACMD6 순서, CSD 해석, RCA 관리)을 가지고, 하드웨어 원시 동작 네 개만 포트에 요구한다. `port_main.c`가 그 네 개를 레지스터로 구현한다.
 
 | 액션 | SDIO |
 |---|---|
@@ -174,8 +174,8 @@ STM32CubeIDE 프로젝트다. `.project`가 필요한 pif 파일(헤더 15개, �
 
 `ex_flash`에서 가져온 것 중 바꾼 것은 이렇다.
 
-- `Core/Src/`: `app_main.c`(새로 씀), `board_sd.c`(새로 씀), `port_main.c`(플래시 부분 제거), `main.c`(PLLQ 7)
-- `Core/Inc/`: `app_port.h`(`pif_flash` 제거), `board_sd.h`(새로 씀), `stm32f4xx_hal_conf.h`(`HAL_SPI_MODULE_ENABLED`)
+- `Core/Src/`: `app_main.c`(새로 씀), `port_main.c`(플래시 부분 제거, SD 부분 새로 씀), `main.c`(PLLQ 7)
+- `Core/Inc/`: `app_port.h`(`pif_flash` 제거, `SD_BUS`와 `boardSdGetCard()` 새로 씀), `stm32f4xx_hal_conf.h`(`HAL_SPI_MODULE_ENABLED`)
 - `Drivers/`: `stm32f4xx_hal_spi.{c,h}` 추가(`ex_tft_ili9341`과 같은 HAL 버전)
 
 ## 5. 써 보기
@@ -231,7 +231,7 @@ I     a sector took 7360us on average, 49858us at worst
 
 이 예제는 블록 계층까지다 — 512바이트 섹터를 읽고 쓴다. pif는 파일 시스템을 품지 않는다.
 
-그 위에 FAT을 올린 예제가 같은 폴더에 있다: **[ex_sd_fatfs](../ex_sd_fatfs)**. `board_sd.c`는 이 예제에서 그대로 가져갔고, pif의 `pif_fatfs.c` 한 파일이 FatFs의 `disk_read`/`disk_write`를 `pifSd_Read`/`pifSd_Write`로 잇는다. 그 파일은 버스도 보드도 모르므로 [arduino_due/ex_sd_fatfs](../../arduino_due/ex_sd_fatfs)도 같은 파일을 그대로 쓴다. FatFs 소스는 `third_party/fatfs`에 한 벌만 두고 공유한다.
+그 위에 FAT을 올린 예제가 같은 폴더에 있다: **[ex_sd_fatfs](../ex_sd_fatfs)**. `port_main.c`의 SD 부분은 이 예제에서 그대로 가져갔고, pif의 `pif_fatfs.c` 한 파일이 FatFs의 `disk_read`/`disk_write`를 `pifSd_Read`/`pifSd_Write`로 잇는다. 그 파일은 버스도 보드도 모르므로 [arduino_due/ex_sd_fatfs](../../arduino_due/ex_sd_fatfs)도 같은 파일을 그대로 쓴다. FatFs 소스는 `third_party/fatfs`에 한 벌만 두고 공유한다.
 
 실제 펌웨어에서 쓰는 예는 `pif-flight`의 `source/flight/sdcard.c`다.
 
