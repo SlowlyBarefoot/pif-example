@@ -15,13 +15,13 @@ static PifRcSumd s_sumd;
 static uint16_t s_channel[10];
 
 
-static void _evtIbusReceive(PifRc* p_owner, uint16_t* p_channel, PifIssuerP p_issuer)
+static void _evtIbusReceive(PifRc *p_owner, uint16_t *p_channel, PifContext *p_context)
 {
 	int i;
 	static int step = 0;
 
 	(void)p_owner;
-	(void)p_issuer;
+	(void)p_context;
 
 	for (i = 0; i < 10; i++) {
 		s_channel[i] = p_channel[i] * 8;
@@ -38,7 +38,7 @@ static void _evtIbusReceive(PifRc* p_owner, uint16_t* p_channel, PifIssuerP p_is
 
 static uint32_t _taskSumd(PifTask *p_task)
 {
-	PifRcSumd *p_sumd = (PifRcSumd *)p_task->_p_client;
+	PifRcSumd *p_sumd = (PifRcSumd *)p_task->_p_context;
 
 	pifRcSumd_SendFrame(p_sumd, s_channel, 10);   // 10 channels
 	return 0;

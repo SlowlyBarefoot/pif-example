@@ -11,9 +11,9 @@ static void _fnSequenceStart(PifSequence *p_owner);
 static void _fnSequenceStop(PifSequence *p_owner);
 
 
-static void _evtPushSwitchChange(PifSensor *p_owner, SWITCH state, PifSensorValueP p_value, PifIssuerP p_issuer)
+static void _evtPushSwitchChange(PifSensor *p_owner, SWITCH state, PifSensorValueP p_value, PifContext *p_context)
 {
-	SequenceTest *p_test = (SequenceTest*)p_issuer;
+	SequenceTest *p_test = (SequenceTest*)p_context;
 
 	(void)p_value;
 

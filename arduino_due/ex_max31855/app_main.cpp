@@ -8,9 +8,9 @@ PifSpiPort g_spi_port;
 PifTimerManager g_timer_1ms;
 
 
-static void _evtMax31855Measure(PifMax31855* p_owner, double temperature, PifIssuerP p_issuer)
+static void _evtMax31855Measure(PifMax31855 *p_owner, double temperature, PifContext *p_context)
 {
-	(void)p_issuer;
+	(void)p_context;
 
 	pifLog_Printf(LT_INFO, "Temp=%f Int=%f", temperature, p_owner->_internal);
 }

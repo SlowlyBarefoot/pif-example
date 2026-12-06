@@ -7,21 +7,21 @@ uint32_t actMicros()
     return htim2.Instance->CNT;
 }
 
-static void evtLedRedToggle(void *pvIssuer)
+static void evtLedRedToggle(PifContext *p_context)
 {
 	static BOOL sw = OFF;
 
-	(void)pvIssuer;
+	(void)p_context;
 
 	HAL_GPIO_WritePin(LD2_GPIO_Port, LD2_Pin, sw);
 	sw ^= 1;
 }
 
-static void evtLedYellowToggle(void *pvIssuer)
+static void evtLedYellowToggle(PifContext *p_context)
 {
 	static BOOL sw = OFF;
 
-	(void)pvIssuer;
+	(void)p_context;
 
 	HAL_GPIO_WritePin(LD1_GPIO_Port, LD1_Pin, sw);
 	sw ^= 1;

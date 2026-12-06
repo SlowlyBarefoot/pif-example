@@ -26,21 +26,21 @@ static void timer_100us()
 	pifTimerManager_sigTick(&g_timer_100us);
 }
 
-void evtLedRedToggle(void *pvIssuer)
+void evtLedRedToggle(PifContext *p_context)
 {
 	static BOOL sw = FALSE;
 
-	(void)pvIssuer;
+	(void)p_context;
 
 	digitalWrite(PIN_LED_RED, sw);
 	sw ^= 1;
 }
 
-void evtLedYellowToggle(void *pvIssuer)
+void evtLedYellowToggle(PifContext *p_context)
 {
 	static BOOL sw = FALSE;
 
-	(void)pvIssuer;
+	(void)p_context;
 
 	digitalWrite(PIN_LED_YELLOW, sw);
 	sw ^= 1;

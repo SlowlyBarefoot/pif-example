@@ -52,27 +52,12 @@
 			<locationURI>ECLIPSE_HOME/arduinoPlugin/packages/arduino/hardware/sam/1.6.12/libraries/Wire</locationURI>
 		</link>
 		<link>
-			<name>pif/gpl</name>
-			<type>2</type>
-			<locationURI>virtual:/virtual</locationURI>
-		</link>
-		<link>
 			<name>pif/include</name>
 			<type>2</type>
 			<locationURI>virtual:/virtual</locationURI>
 		</link>
 		<link>
 			<name>pif/source</name>
-			<type>2</type>
-			<locationURI>virtual:/virtual</locationURI>
-		</link>
-		<link>
-			<name>pif/gpl/include</name>
-			<type>2</type>
-			<locationURI>virtual:/virtual</locationURI>
-		</link>
-		<link>
-			<name>pif/gpl/source</name>
 			<type>2</type>
 			<locationURI>virtual:/virtual</locationURI>
 		</link>
@@ -92,6 +77,11 @@
 			<locationURI>virtual:/virtual</locationURI>
 		</link>
 		<link>
+			<name>pif/include/gps</name>
+			<type>2</type>
+			<locationURI>virtual:/virtual</locationURI>
+		</link>
+		<link>
 			<name>pif/source/communication</name>
 			<type>2</type>
 			<locationURI>virtual:/virtual</locationURI>
@@ -107,22 +97,7 @@
 			<locationURI>virtual:/virtual</locationURI>
 		</link>
 		<link>
-			<name>pif/include/gps</name>
-			<type>2</type>
-			<locationURI>virtual:/virtual</locationURI>
-		</link>
-		<link>
 			<name>pif/source/gps</name>
-			<type>2</type>
-			<locationURI>virtual:/virtual</locationURI>
-		</link>
-		<link>
-			<name>pif/gpl/include/gps</name>
-			<type>2</type>
-			<locationURI>virtual:/virtual</locationURI>
-		</link>
-		<link>
-			<name>pif/gpl/source/gps</name>
 			<type>2</type>
 			<locationURI>virtual:/virtual</locationURI>
 		</link>
@@ -132,19 +107,14 @@
 			<locationURI>PARENT-3-PROJECT_LOC/pif/include/communication/pif_device_reg.h</locationURI>
 		</link>
 		<link>
-			<name>pif/include/communication/pif_i2c.h</name>
-			<type>1</type>
-			<locationURI>PARENT-3-PROJECT_LOC/pif/include/communication/pif_i2c.h</locationURI>
-		</link>
-		<link>
 			<name>pif/include/communication/pif_device_stream.h</name>
 			<type>1</type>
 			<locationURI>PARENT-3-PROJECT_LOC/pif/include/communication/pif_device_stream.h</locationURI>
 		</link>
 		<link>
-			<name>pif/include/gps/pif_ubx_ddc_stream.h</name>
+			<name>pif/include/communication/pif_i2c.h</name>
 			<type>1</type>
-			<locationURI>PARENT-3-PROJECT_LOC/pif/include/gps/pif_ubx_ddc_stream.h</locationURI>
+			<locationURI>PARENT-3-PROJECT_LOC/pif/include/communication/pif_i2c.h</locationURI>
 		</link>
 		<link>
 			<name>pif/include/communication/pif_transport.h</name>
@@ -202,14 +172,24 @@
 			<locationURI>PARENT-3-PROJECT_LOC/pif/include/display/pif_led.h</locationURI>
 		</link>
 		<link>
+			<name>pif/include/gps/pif_gps.h</name>
+			<type>1</type>
+			<locationURI>PARENT-3-PROJECT_LOC/pif/include/gps/pif_gps.h</locationURI>
+		</link>
+		<link>
+			<name>pif/include/gps/pif_gps_nmea.h</name>
+			<type>1</type>
+			<locationURI>PARENT-3-PROJECT_LOC/pif/include/gps/pif_gps_nmea.h</locationURI>
+		</link>
+		<link>
+			<name>pif/include/gps/pif_ubx_ddc_stream.h</name>
+			<type>1</type>
+			<locationURI>PARENT-3-PROJECT_LOC/pif/include/gps/pif_ubx_ddc_stream.h</locationURI>
+		</link>
+		<link>
 			<name>pif/source/communication/pif_device_reg.c</name>
 			<type>1</type>
 			<locationURI>PARENT-3-PROJECT_LOC/pif/source/communication/pif_device_reg.c</locationURI>
-		</link>
-		<link>
-			<name>pif/source/communication/pif_i2c.c</name>
-			<type>1</type>
-			<locationURI>PARENT-3-PROJECT_LOC/pif/source/communication/pif_i2c.c</locationURI>
 		</link>
 		<link>
 			<name>pif/source/communication/pif_device_stream.c</name>
@@ -217,9 +197,9 @@
 			<locationURI>PARENT-3-PROJECT_LOC/pif/source/communication/pif_device_stream.c</locationURI>
 		</link>
 		<link>
-			<name>pif/source/gps/pif_ubx_ddc_stream.c</name>
+			<name>pif/source/communication/pif_i2c.c</name>
 			<type>1</type>
-			<locationURI>PARENT-3-PROJECT_LOC/pif/source/gps/pif_ubx_ddc_stream.c</locationURI>
+			<locationURI>PARENT-3-PROJECT_LOC/pif/source/communication/pif_i2c.c</locationURI>
 		</link>
 		<link>
 			<name>pif/source/communication/pif_transport.c</name>
@@ -277,24 +257,19 @@
 			<locationURI>PARENT-3-PROJECT_LOC/pif/source/display/pif_led.c</locationURI>
 		</link>
 		<link>
-			<name>pif/gpl/include/gps/pif_gps.h</name>
+			<name>pif/source/gps/pif_gps.c</name>
 			<type>1</type>
-			<locationURI>PARENT-3-PROJECT_LOC/pif/gpl/include/gps/pif_gps.h</locationURI>
+			<locationURI>PARENT-3-PROJECT_LOC/pif/source/gps/pif_gps.c</locationURI>
 		</link>
 		<link>
-			<name>pif/gpl/include/gps/pif_gps_nmea.h</name>
+			<name>pif/source/gps/pif_gps_nmea.c</name>
 			<type>1</type>
-			<locationURI>PARENT-3-PROJECT_LOC/pif/gpl/include/gps/pif_gps_nmea.h</locationURI>
+			<locationURI>PARENT-3-PROJECT_LOC/pif/source/gps/pif_gps_nmea.c</locationURI>
 		</link>
 		<link>
-			<name>pif/gpl/source/gps/pif_gps.c</name>
+			<name>pif/source/gps/pif_ubx_ddc_stream.c</name>
 			<type>1</type>
-			<locationURI>PARENT-3-PROJECT_LOC/pif/gpl/source/gps/pif_gps.c</locationURI>
-		</link>
-		<link>
-			<name>pif/gpl/source/gps/pif_gps_nmea.c</name>
-			<type>1</type>
-			<locationURI>PARENT-3-PROJECT_LOC/pif/gpl/source/gps/pif_gps_nmea.c</locationURI>
+			<locationURI>PARENT-3-PROJECT_LOC/pif/source/gps/pif_ubx_ddc_stream.c</locationURI>
 		</link>
 	</linkedResources>
 </projectDescription>

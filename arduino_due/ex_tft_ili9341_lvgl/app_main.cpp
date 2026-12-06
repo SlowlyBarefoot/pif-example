@@ -15,10 +15,13 @@ static uint8_t backlight = 50;
 
 static PifTask* p_task = NULL;
 
-static lv_disp_drv_t disp_drv;
-static lv_disp_t *p_disp;
-static lv_disp_draw_buf_t draw_buf;
-static lv_color_t buf[ ILI9341_HEIGHT * ILI9341_WIDTH / 10 ];
+// A tenth of the panel, which LVGL redraws one piece at a time.
+// 2 bytes a pixel, because lv_conf.h sets LV_COLOR_DEPTH to 16.
+#define DRAW_BUF_SIZE			(ILI9341_HEIGHT * ILI9341_WIDTH / 10 * 2)
+
+static lv_display_t *p_disp;
+static lv_indev_t *p_indev;
+static uint8_t draw_buf[DRAW_BUF_SIZE] __attribute__((aligned(4)));	// LV_DRAW_BUF_ALIGN
 
 static int _CmdBackLight(int argc, char *argv[], const struct StPifLogCmdEntry *p_entry);
 static int _CmdTouchCalibration(int argc, char *argv[], const struct StPifLogCmdEntry *p_entry);
@@ -53,7 +56,7 @@ static void lv_example_btn_1(void)
 {
     lv_obj_t * label;
 
-    lv_obj_t * btn1 = lv_btn_create(lv_scr_act());
+    lv_obj_t * btn1 = lv_button_create(lv_screen_active());
     lv_obj_add_event_cb(btn1, event_handler, LV_EVENT_ALL, NULL);
     lv_obj_align(btn1, LV_ALIGN_CENTER, 0, -40);
 
@@ -61,7 +64,7 @@ static void lv_example_btn_1(void)
     lv_label_set_text(label, "Button");
     lv_obj_center(label);
 
-    lv_obj_t * btn2 = lv_btn_create(lv_scr_act());
+    lv_obj_t * btn2 = lv_button_create(lv_screen_active());
     lv_obj_add_event_cb(btn2, event_handler, LV_EVENT_ALL, NULL);
     lv_obj_align(btn2, LV_ALIGN_CENTER, 0, 40);
     lv_obj_add_flag(btn2, LV_OBJ_FLAG_CHECKABLE);
@@ -100,10 +103,10 @@ static void _evtTouchCalibration(PifTouchScreen* p_owner, BOOL result)
 	if (result) {
 		pifLog_Printf(LT_INFO, "Touch calibration is success");
 
-		lv_obj_t * my_rect = lv_obj_create(lv_scr_act());
+		lv_obj_t * my_rect = lv_obj_create(lv_screen_active());
 	    lv_obj_set_size(my_rect , ILI9341_HEIGHT, ILI9341_WIDTH);
 	    lv_obj_set_pos(my_rect , 0, 0);
-	    lv_obj_set_style_bg_color(my_rect , (lv_color_t)LV_COLOR_MAKE(255, 255, 255), 0);
+	    lv_obj_set_style_bg_color(my_rect , lv_color_make(255, 255, 255), 0);
 	}
 	else {
 		pifLog_Printf(LT_INFO, "Touch calibration is failure");
@@ -130,6 +133,11 @@ static int _CmdExample(int argc, char *argv[], const struct StPifLogCmdEntry *p_
 	return PIF_LOG_CMD_NO_ERROR;
 }
 
+static uint32_t _lvglTickGet()
+{
+	return pif_cumulative_timer1ms;
+}
+
 static uint32_t _taskLvglTimerHandler(PifTask *p_task)
 {
 	(void)p_task;
@@ -139,29 +147,32 @@ static uint32_t _taskLvglTimerHandler(PifTask *p_task)
 }
 
 /* Display flushing */
-static void my_disp_flush(lv_disp_drv_t *disp, const lv_area_t *area, lv_color_t *color)
+static void my_disp_flush(lv_display_t *disp, const lv_area_t *area, uint8_t *px_map)
 {
     PifGraphics *p_gfx = pifIli9341_Graphics(&g_ili9341);
 
-    pifTftLcd_DrawArea(p_gfx, area->x1, area->y1, area->x2, area->y2, (PifColor*)&color->full);
+    // px_map holds the area as RGB565 pixels, which is what a PifColor is here.
+    pifTftLcd_DrawArea(p_gfx, area->x1, area->y1, area->x2, area->y2, (PifColor*)px_map);
 
-    lv_disp_flush_ready(disp);
+    lv_display_flush_ready(disp);
 }
 
 /*Read the touchpad*/
-static void my_touchpad_read(lv_indev_drv_t *indev_driver, lv_indev_data_t *data)
+static void my_touchpad_read(lv_indev_t *indev, lv_indev_data_t *data)
 {
     uint16_t touchX, touchY;
+
+    (void)indev;
 
     bool touched = g_tsc2046.parent._pressure;
     touchX = g_tsc2046.parent._x;
     touchY = g_tsc2046.parent._y;
 
     if (!touched) {
-        data->state = LV_INDEV_STATE_REL;
+        data->state = LV_INDEV_STATE_RELEASED;
     }
     else {
-        data->state = LV_INDEV_STATE_PR;
+        data->state = LV_INDEV_STATE_PRESSED;
 
         /*Set the coordinates*/
         data->point.x = touchX;
@@ -175,7 +186,6 @@ BOOL appSetup()
 {
     static PifNfInt16Average s_filter[2];
     static int16_t s_filter_buffer[2][5];
-    static lv_indev_drv_t indev_drv;
     lv_obj_t *my_rect;
     lv_obj_t *label;
     char LVGL_Arduino[30];
@@ -196,36 +206,34 @@ BOOL appSetup()
 
     lv_init();
 
-    lv_disp_draw_buf_init( &draw_buf, buf, NULL, ILI9341_WIDTH * ILI9341_HEIGHT / 10 );
+    /*LVGL counts its time in the pif millisecond tick*/
+    lv_tick_set_cb(_lvglTickGet);
 
-    /*Initialize the display*/
-    lv_disp_drv_init( &disp_drv );
-    /*Change the following line to your display resolution*/
-    disp_drv.hor_res = ILI9341_HEIGHT;
-    disp_drv.ver_res = ILI9341_WIDTH;
-    disp_drv.flush_cb = my_disp_flush;
-    disp_drv.draw_buf = &draw_buf;
-    p_disp = lv_disp_drv_register( &disp_drv );
+    /*Initialize the display. The resolution is the panel turned by 270 degrees.*/
+    p_disp = lv_display_create(ILI9341_HEIGHT, ILI9341_WIDTH);
+    if (!p_disp) return FALSE;
+    lv_display_set_flush_cb(p_disp, my_disp_flush);
+    lv_display_set_buffers(p_disp, draw_buf, NULL, sizeof(draw_buf), LV_DISPLAY_RENDER_MODE_PARTIAL);
 
-    /*Initialize the (dummy) input device driver*/
-    lv_indev_drv_init( &indev_drv );
-    indev_drv.type = LV_INDEV_TYPE_POINTER;
-    indev_drv.read_cb = my_touchpad_read;
-    lv_indev_drv_register( &indev_drv );
+    /*Initialize the input device*/
+    p_indev = lv_indev_create();
+    if (!p_indev) return FALSE;
+    lv_indev_set_type(p_indev, LV_INDEV_TYPE_POINTER);
+    lv_indev_set_read_cb(p_indev, my_touchpad_read);
 
-    my_rect = lv_obj_create(lv_scr_act());
+    my_rect = lv_obj_create(lv_screen_active());
     lv_obj_set_size(my_rect, ILI9341_HEIGHT, ILI9341_WIDTH);
     lv_obj_set_pos(my_rect, 0, 0);
-    lv_obj_set_style_bg_color(my_rect, (lv_color_t)LV_COLOR_MAKE(255, 0, 0), 0);
+    lv_obj_set_style_bg_color(my_rect, lv_color_make(255, 0, 0), 0);
 
     /* Create simple label */
     pif_Printf(LVGL_Arduino, 30, "Hello Arduino! v%d.%d.%d", lv_version_major(), lv_version_minor(), lv_version_patch());
-    label = lv_label_create(lv_scr_act());
+    label = lv_label_create(lv_screen_active());
     lv_label_set_text(label, LVGL_Arduino);
-    lv_obj_set_style_text_color(label, (lv_color_t)LV_COLOR_MAKE(0, 0, 0), 0);
+    lv_obj_set_style_text_color(label, lv_color_make(0, 0, 0), 0);
     lv_obj_align(label, LV_ALIGN_CENTER, 0, 0);
 
-    p_task = pifTaskManager_Add(TM_PERIOD, 5000, _taskLvglTimerHandler, NULL, TRUE);		// 5ms
+    p_task = pifTaskManager_Add(PIF_ID_AUTO, TM_PERIOD, 5000, _taskLvglTimerHandler, NULL, TRUE);		// 5ms
     if (!p_task) return FALSE;
     p_task->name = "LVGL";
 

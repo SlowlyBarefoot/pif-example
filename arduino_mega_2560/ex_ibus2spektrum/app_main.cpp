@@ -15,13 +15,13 @@ static PifRcSpektrum s_spektrum;
 static uint16_t s_channel[PIF_SPEKTRUM_CHANNEL_COUNT];
 
 
-static void _evtIbusReceive(PifRc* p_parent, uint16_t* p_channel, PifIssuerP p_issuer)
+static void _evtIbusReceive(PifRc *p_parent, uint16_t *p_channel, PifContext *p_context)
 {
 	int i;
 	static int step = 0;
 
 	(void)p_parent;
-	(void)p_issuer;
+	(void)p_context;
 
 	for (i = 0; i < PIF_SPEKTRUM_CHANNEL_COUNT; i++) {
 		s_channel[i] = (p_channel[i] - 988) << s_spektrum._pos_shift;
@@ -38,7 +38,7 @@ static void _evtIbusReceive(PifRc* p_parent, uint16_t* p_channel, PifIssuerP p_i
 
 static uint32_t _taskSpektrum(PifTask *p_task)
 {
-	PifRcSpektrum *p_spektrum = (PifRcSpektrum *)p_task->_p_client;
+	PifRcSpektrum *p_spektrum = (PifRcSpektrum *)p_task->_p_context;
 
 	pifRcSpektrum_SendFrame(p_spektrum, s_channel, PIF_SPEKTRUM_CHANNEL_COUNT);
 	return 0;

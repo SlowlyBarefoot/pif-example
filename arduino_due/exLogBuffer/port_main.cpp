@@ -27,12 +27,12 @@ static uint32_t _taskPrintBuffer(PifTask *p_task)
 	return 0;
 }
 
-static void _evtLedToggle(void *pvIssuer)
+static void _evtLedToggle(PifContext *p_context)
 {
 	static BOOL sw = FALSE;
 	static int count = 19;
 
-	(void)pvIssuer;
+	(void)p_context;
 
 	digitalWrite(PIN_LED_L, sw);
 	sw ^= 1;

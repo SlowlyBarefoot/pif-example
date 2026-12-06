@@ -33,9 +33,9 @@ static void actLedRYState(PifId usPifId, uint32_t unState)
 	digitalWrite(PIN_LED_YELLOW, (unState >> 1) & 1);
 }
 
-static void evtSwitchAcquire(void *pvIssuer)
+static void evtSwitchAcquire(PifContext *p_context)
 {
-	(void)pvIssuer;
+	(void)p_context;
 
 	pifSensorSwitch_sigData(&g_push_switch, !digitalRead(PIN_PUSH_SWITCH));
 	pifSensorSwitch_sigData(&g_tilt_switch, digitalRead(PIN_TILT_SWITCH));

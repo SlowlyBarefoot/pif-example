@@ -71,9 +71,9 @@ static BOOL _evtGpsUbxReceive(PifGpsUblox* p_owner, PifGpsUbxPacket* p_packet)
     	switch (p_packet->msg_id) {
     	case GUMI_NAV_SVINFO:
     		if (g_print_data) {
-				pifLog_Printf(LT_INFO, "SvInfo: ch=%u rate=%lu:%lu", s_gps_ublox._num_ch, s_gps_ublox._svinfo_rate[0], s_gps_ublox._svinfo_rate[1]);
-				for (int i = 0; i < s_gps_ublox._num_ch; i++) {
-					pifLog_Printf(LT_INFO, "   ch=%u rate=%lu:%lu", s_gps_ublox._svinfo_chn[i], s_gps_ublox._svinfo_svid[i], s_gps_ublox._svinfo_quality[i], s_gps_ublox._svinfo_cno[i]);
+				pifLog_Printf(LT_INFO, "SvInfo: num=%u count=%lu", s_gps_ublox._gps._sv_num_sv, s_gps_ublox._gps._sv_received_count);
+				for (int i = 0; i < s_gps_ublox._gps._sv_num_sv; i++) {
+					pifLog_Printf(LT_INFO, "   ch=%u svid=%u quality=%u cno=%u", s_gps_ublox._gps._sv_chn[i], s_gps_ublox._gps._sv_svid[i], s_gps_ublox._gps._sv_quality[i], s_gps_ublox._gps._sv_cno[i]);
 				}
     		}
 			break;
@@ -273,9 +273,9 @@ static void _evtGpsReceive(PifGps *p_owner)
 	pifLog_Printf(LT_INFO, "Fix: %u", p_owner->_fix);
 	pifLog_Printf(LT_INFO, "Acc: Hor %lu mm Ver %lu mm", p_owner->_horizontal_acc, p_owner->_vertical_acc);
 	pifLog_Printf(LT_INFO, "Update: %lu ms", p_owner->_update_rate[1] - p_owner->_update_rate[0]);
-/*		pifLog_Printf(LT_INFO, "SvInfo: ch=%u rate=%lu:%lu", s_gps_ublox._num_ch, s_gps_ublox._svinfo_rate[0], s_gps_ublox._svinfo_rate[1]);
-	for (int i = 0; i < s_gps_ublox._num_ch; i++) {
-		pifLog_Printf(LT_INFO, "   ch=%u rate=%lu:%lu", s_gps_ublox._svinfo_chn[i], s_gps_ublox._svinfo_svid[i], s_gps_ublox._svinfo_quality[i], s_gps_ublox._svinfo_cno[i]);
+/*		pifLog_Printf(LT_INFO, "SvInfo: num=%u count=%lu", p_owner->_sv_num_sv, p_owner->_sv_received_count);
+	for (int i = 0; i < p_owner->_sv_num_sv; i++) {
+		pifLog_Printf(LT_INFO, "   ch=%u svid=%u quality=%u cno=%u", p_owner->_sv_chn[i], p_owner->_sv_svid[i], p_owner->_sv_quality[i], p_owner->_sv_cno[i]);
 	} */
 	pifLog_Printf(LT_NONE, "\n");
 }

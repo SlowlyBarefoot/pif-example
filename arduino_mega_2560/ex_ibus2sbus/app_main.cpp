@@ -15,13 +15,13 @@ static PifRcSbus s_sbus;
 static uint16_t s_channel[10];
 
 
-static void _evtIbusReceive(PifRc* p_owner, uint16_t* p_channel, PifIssuerP p_issuer)
+static void _evtIbusReceive(PifRc *p_owner, uint16_t *p_channel, PifContext *p_context)
 {
 	int i;
 	static int step = 0;
 
 	(void)p_owner;
-	(void)p_issuer;
+	(void)p_context;
 
 	for (i = 0; i < 10; i++) {
 		s_channel[i] = (p_channel[i] - 880) / 0.625f;
@@ -38,7 +38,7 @@ static void _evtIbusReceive(PifRc* p_owner, uint16_t* p_channel, PifIssuerP p_is
 
 static uint32_t _taskSbus(PifTask *p_task)
 {
-	PifRcSbus *p_sbus = (PifRcSbus *)p_task->_p_client;
+	PifRcSbus *p_sbus = (PifRcSbus *)p_task->_p_context;
 
 	pifRcSbus_SendFrame(p_sbus, s_channel, 10);   // 10 channels
 	return 0;

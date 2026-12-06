@@ -57,27 +57,12 @@
 			<locationURI>ECLIPSE_HOME/arduinoPlugin/packages/arduino/hardware/avr/1.8.8/libraries/SoftwareSerial</locationURI>
 		</link>
 		<link>
-			<name>pif/gpl</name>
-			<type>2</type>
-			<locationURI>virtual:/virtual</locationURI>
-		</link>
-		<link>
 			<name>pif/include</name>
 			<type>2</type>
 			<locationURI>virtual:/virtual</locationURI>
 		</link>
 		<link>
 			<name>pif/source</name>
-			<type>2</type>
-			<locationURI>virtual:/virtual</locationURI>
-		</link>
-		<link>
-			<name>pif/gpl/include</name>
-			<type>2</type>
-			<locationURI>virtual:/virtual</locationURI>
-		</link>
-		<link>
-			<name>pif/gpl/source</name>
 			<type>2</type>
 			<locationURI>virtual:/virtual</locationURI>
 		</link>
@@ -98,6 +83,16 @@
 		</link>
 		<link>
 			<name>pif/include/filter</name>
+			<type>2</type>
+			<locationURI>virtual:/virtual</locationURI>
+		</link>
+		<link>
+			<name>pif/include/gps</name>
+			<type>2</type>
+			<locationURI>virtual:/virtual</locationURI>
+		</link>
+		<link>
+			<name>pif/include/monitor</name>
 			<type>2</type>
 			<locationURI>virtual:/virtual</locationURI>
 		</link>
@@ -127,17 +122,17 @@
 			<locationURI>virtual:/virtual</locationURI>
 		</link>
 		<link>
+			<name>pif/source/gps</name>
+			<type>2</type>
+			<locationURI>virtual:/virtual</locationURI>
+		</link>
+		<link>
+			<name>pif/source/monitor</name>
+			<type>2</type>
+			<locationURI>virtual:/virtual</locationURI>
+		</link>
+		<link>
 			<name>pif/source/sensor</name>
-			<type>2</type>
-			<locationURI>virtual:/virtual</locationURI>
-		</link>
-		<link>
-			<name>pif/gpl/include/gps</name>
-			<type>2</type>
-			<locationURI>virtual:/virtual</locationURI>
-		</link>
-		<link>
-			<name>pif/gpl/source/gps</name>
 			<type>2</type>
 			<locationURI>virtual:/virtual</locationURI>
 		</link>
@@ -155,11 +150,6 @@
 			<name>pif/include/core/pif.h</name>
 			<type>1</type>
 			<locationURI>PARENT-3-PROJECT_LOC/pif/include/core/pif.h</locationURI>
-		</link>
-		<link>
-			<name>pif/include/monitor/pif_collect_signal.h</name>
-			<type>1</type>
-			<locationURI>PARENT-3-PROJECT_LOC/pif/include/monitor/pif_collect_signal.h</locationURI>
 		</link>
 		<link>
 			<name>pif/include/core/pif_dlist.h</name>
@@ -217,6 +207,21 @@
 			<locationURI>PARENT-3-PROJECT_LOC/pif/include/filter/pif_noise_filter_bit.h</locationURI>
 		</link>
 		<link>
+			<name>pif/include/gps/pif_gps.h</name>
+			<type>1</type>
+			<locationURI>PARENT-3-PROJECT_LOC/pif/include/gps/pif_gps.h</locationURI>
+		</link>
+		<link>
+			<name>pif/include/gps/pif_gps_nmea.h</name>
+			<type>1</type>
+			<locationURI>PARENT-3-PROJECT_LOC/pif/include/gps/pif_gps_nmea.h</locationURI>
+		</link>
+		<link>
+			<name>pif/include/monitor/pif_collect_signal.h</name>
+			<type>1</type>
+			<locationURI>PARENT-3-PROJECT_LOC/pif/include/monitor/pif_collect_signal.h</locationURI>
+		</link>
+		<link>
 			<name>pif/include/sensor/pif_sensor.h</name>
 			<type>1</type>
 			<locationURI>PARENT-3-PROJECT_LOC/pif/include/sensor/pif_sensor.h</locationURI>
@@ -240,11 +245,6 @@
 			<name>pif/source/core/pif.c</name>
 			<type>1</type>
 			<locationURI>PARENT-3-PROJECT_LOC/pif/source/core/pif.c</locationURI>
-		</link>
-		<link>
-			<name>pif/source/monitor/pif_collect_signal.c</name>
-			<type>1</type>
-			<locationURI>PARENT-3-PROJECT_LOC/pif/source/monitor/pif_collect_signal.c</locationURI>
 		</link>
 		<link>
 			<name>pif/source/core/pif_dlist.c</name>
@@ -302,6 +302,21 @@
 			<locationURI>PARENT-3-PROJECT_LOC/pif/source/filter/pif_noise_filter_bit.c</locationURI>
 		</link>
 		<link>
+			<name>pif/source/gps/pif_gps.c</name>
+			<type>1</type>
+			<locationURI>PARENT-3-PROJECT_LOC/pif/source/gps/pif_gps.c</locationURI>
+		</link>
+		<link>
+			<name>pif/source/gps/pif_gps_nmea.c</name>
+			<type>1</type>
+			<locationURI>PARENT-3-PROJECT_LOC/pif/source/gps/pif_gps_nmea.c</locationURI>
+		</link>
+		<link>
+			<name>pif/source/monitor/pif_collect_signal.c</name>
+			<type>1</type>
+			<locationURI>PARENT-3-PROJECT_LOC/pif/source/monitor/pif_collect_signal.c</locationURI>
+		</link>
+		<link>
 			<name>pif/source/sensor/pif_sensor.c</name>
 			<type>1</type>
 			<locationURI>PARENT-3-PROJECT_LOC/pif/source/sensor/pif_sensor.c</locationURI>
@@ -310,36 +325,6 @@
 			<name>pif/source/sensor/pif_sensor_switch.c</name>
 			<type>1</type>
 			<locationURI>PARENT-3-PROJECT_LOC/pif/source/sensor/pif_sensor_switch.c</locationURI>
-		</link>
-		<link>
-			<name>pif/gpl/include/gps/pif_gps.h</name>
-			<type>1</type>
-			<locationURI>PARENT-3-PROJECT_LOC/pif/gpl/include/gps/pif_gps.h</locationURI>
-		</link>
-		<link>
-			<name>pif/gpl/include/gps/pif_gps_nmea.h</name>
-			<type>1</type>
-			<locationURI>PARENT-3-PROJECT_LOC/pif/gpl/include/gps/pif_gps_nmea.h</locationURI>
-		</link>
-		<link>
-			<name>pif/gpl/source/gps/pif_gps.c</name>
-			<type>1</type>
-			<locationURI>PARENT-3-PROJECT_LOC/pif/gpl/source/gps/pif_gps.c</locationURI>
-		</link>
-		<link>
-			<name>pif/gpl/source/gps/pif_gps_nmea.c</name>
-			<type>1</type>
-			<locationURI>PARENT-3-PROJECT_LOC/pif/gpl/source/gps/pif_gps_nmea.c</locationURI>
-		</link>
-		<link>
-			<name>pif/include/monitor</name>
-			<type>2</type>
-			<locationURI>virtual:/virtual</locationURI>
-		</link>
-		<link>
-			<name>pif/source/monitor</name>
-			<type>2</type>
-			<locationURI>virtual:/virtual</locationURI>
 		</link>
 	</linkedResources>
 </projectDescription>

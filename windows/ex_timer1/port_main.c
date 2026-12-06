@@ -2,11 +2,11 @@
 #include "app_port.h"
 
 
-static void evtLedToggle(void *pvIssuer)
+static void evtLedToggle(PifContext *p_context)
 {
 	static BOOL sw = OFF;
 
-	(void)pvIssuer;
+	(void)p_context;
 
 	hostLed(sw);
 	sw ^= 1;

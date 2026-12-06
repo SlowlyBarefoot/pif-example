@@ -238,11 +238,11 @@ static uint32_t _taskBackup(PifTask *p_task)
 
 // Gives the VCD file a backup, from the oldest one kept. The record points into the ring, which
 // keeps still while the dump is active.
-static BOOL _getRecord(uint16_t index, PifTaskStatisticsRecord *p_record, void *p_client)
+static BOOL _getRecord(uint16_t index, PifTaskStatisticsRecord *p_record, PifContext *p_context)
 {
 	const Backup *p_backup = &s_backup[(s_dump.first_sequence + index) % BACKUP_SIZE];
 
-	(void)p_client;
+	(void)p_context;
 
 	if (index >= s_dump.record_count) return FALSE;
 	p_record->time = p_backup->time_sec;

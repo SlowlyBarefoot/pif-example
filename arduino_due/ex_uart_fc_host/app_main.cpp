@@ -11,9 +11,9 @@ PifUart g_uart_host;
 PifTask* p_task = NULL;
 
 
-static void _evtUartTxFlowState(void *p_client, SWITCH state)
+static void _evtUartTxFlowState(PifContext *p_context, SWITCH state)
 {
-	(void)p_client;
+	(void)p_context;
 
 	pifLog_Printf(LT_INFO, "Tx Flow State=%d", state);
 }

@@ -20,13 +20,13 @@ static uint16_t actLogSendData(PifUart *p_uart, uint8_t *pucBuffer, uint16_t usS
 
 // The log in the buffer stands for the LED here. Drawing it as the other examples do would break into the lines
 // printed from the buffer.
-static void _evtLedToggle(void *pvIssuer)
+static void _evtLedToggle(PifContext *p_context)
 {
 	static BOOL sw = FALSE;
 	static int count = 19;
 	static BOOL attached = FALSE;
 
-	(void)pvIssuer;
+	(void)p_context;
 
 	sw ^= 1;
 

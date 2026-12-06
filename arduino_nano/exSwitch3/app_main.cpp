@@ -14,20 +14,20 @@ PifTimerManager g_timer_1ms;
 PifTimer* g_timer_switch;
 
 
-static void _evtPushSwitchChange(PifSensor* p_owner, SWITCH state, PifSensorValueP p_value, PifIssuerP p_issuer)
+static void _evtPushSwitchChange(PifSensor *p_owner, SWITCH state, PifSensorValueP p_value, PifContext *p_context)
 {
 	(void)p_owner;
 	(void)p_value;
-	(void)p_issuer;
+	(void)p_context;
 
 	pifLed_PartChange(&g_led, 1 << 1, state);
 }
 
-static void _evtTiltSwitchChange(PifSensor* p_owner, SWITCH state, PifSensorValueP p_value, PifIssuerP p_issuer)
+static void _evtTiltSwitchChange(PifSensor *p_owner, SWITCH state, PifSensorValueP p_value, PifContext *p_context)
 {
 	(void)p_owner;
 	(void)p_value;
-	(void)p_issuer;
+	(void)p_context;
 
 	pifLed_PartChange(&g_led, 1 << 2, state);
 }

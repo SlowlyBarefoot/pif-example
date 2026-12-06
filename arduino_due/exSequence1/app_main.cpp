@@ -52,7 +52,7 @@ static void _fnSequenceTimeout(PifSequence *p_owner)
 
 static uint32_t _taskSequence(PifTask *p_task)
 {
-	PifSequence *p_owner = (PifSequence *)p_task->_p_client;
+	PifSequence *p_owner = (PifSequence *)p_task->_p_context;
 	int *p_step = (int *)p_owner->p_param;
 
 	switch (*p_step) {

@@ -44,20 +44,27 @@ static uint16_t actLogSendData(PifUart *p_uart, uint8_t *pucBuffer, uint16_t usS
     return Serial.write((char *)pucBuffer, usSize);
 }
 
+/* Blank first, then latch, then select.
+ * Turning the digit on before the new segments are latched shows the previous digit's
+ * segments on it for a few tens of microseconds. That afterimage is ghosting: it is seen
+ * as a faint number, most clearly on a digit that should be blank.
+ */
 static void actFndDisplay(PifId id, uint8_t ucSegment, uint8_t ucDigit)
 {
 	(void)id;
 
 	int block = ucDigit >> 2;
 
-	for (int j = 0; j < 4; j++) {
-		digitalWrite(c_unPin[0][j], j != ucDigit);
-		digitalWrite(c_unPin[1][j], j + 4 != ucDigit);
+	for (int j = 0; j < 4; j++) {			// 1) all digits of both blocks off
+		digitalWrite(c_unPin[0][j], TRUE);
+		digitalWrite(c_unPin[1][j], TRUE);
 	}
 
-	digitalWrite(c_unPin[block][PIN_74HC595_LATCH], FALSE);
+	digitalWrite(c_unPin[block][PIN_74HC595_LATCH], FALSE);	// 2) new segments
 	shiftOut(c_unPin[block][PIN_74HC595_DATA], c_unPin[block][PIN_74HC595_SHIFT], MSBFIRST, ucSegment);
 	digitalWrite(c_unPin[block][PIN_74HC595_LATCH], TRUE);
+
+	digitalWrite(c_unPin[block][ucDigit & 3], FALSE);		// 3) this digit on
 }
 
 static uint32_t taskLedToggle(PifTask *pstTask)

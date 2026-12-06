@@ -6,20 +6,20 @@ PifSensorSwitch g_push_switch;
 PifSensorSwitch g_tilt_switch;
 
 
-static void evtPushSwitchChange(PifSensor* p_owner, SWITCH state, PifSensorValueP p_value, PifIssuerP p_issuer)
+static void evtPushSwitchChange(PifSensor *p_owner, SWITCH state, PifSensorValueP p_value, PifContext *p_context)
 {
 	(void)p_owner;
 	(void)p_value;
-	(void)p_issuer;
+	(void)p_context;
 
 	pifGpio_WriteCell(&g_gpio, 0, state);
 }
 
-static void evtTiltSwitchChange(PifSensor* p_owner, SWITCH state, PifSensorValueP p_value, PifIssuerP p_issuer)
+static void evtTiltSwitchChange(PifSensor *p_owner, SWITCH state, PifSensorValueP p_value, PifContext *p_context)
 {
 	(void)p_owner;
 	(void)p_value;
-	(void)p_issuer;
+	(void)p_context;
 
 	pifGpio_WriteCell(&g_gpio, 1, state);
 }

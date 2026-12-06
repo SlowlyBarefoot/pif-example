@@ -5,9 +5,9 @@ PifPulse g_pulse;
 PifTimerManager g_timer_1ms;
 
 
-static void _evtPulseEdge(PifPulseState state, PifIssuerP p_issuer)
+static void _evtPulseEdge(PifPulseState state, PifContext *p_context)
 {
-	PifTask* p_task = (PifTask*)p_issuer;
+	PifTask *p_task = (PifTask*)p_context;
 
 	(void)state;
 

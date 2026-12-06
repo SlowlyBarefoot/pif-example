@@ -74,15 +74,15 @@ static void _evtXmodemRxReceive(uint8_t ucCode, PifXmodemPacket *pstPacket)
 	}
 }
 
-static void _evtPushSwitchChange(PifSensor* p_owner, SWITCH state, PifSensorValueP p_value, PifIssuerP p_issuer)
+static void _evtPushSwitchChange(PifSensor *p_owner, SWITCH state, PifSensorValueP p_value, PifContext *p_context)
 {
 	(void)p_owner;
 	(void)p_value;
-	(void)p_issuer;
+	(void)p_context;
 
 	if (state) {
 		s_rx_size = 0;
-	    if (pifXmodem_ReadyReceive((PifXmodem*)p_issuer)) {
+	    if (pifXmodem_ReadyReceive((PifXmodem*)p_context)) {
 	    	pifLog_Print(LT_INFO, "Ready to receive");
 	    }
 	}

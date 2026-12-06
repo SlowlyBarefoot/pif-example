@@ -21,12 +21,12 @@ static uint16_t actLogSendData(PifUart *p_uart, uint8_t *pucBuffer, uint16_t usS
     return Serial.write((char *)pucBuffer, usSize);
 }
 
-static void _evtLedToggle(void *pvIssuer)
+static void _evtLedToggle(PifContext *p_context)
 {
 	static BOOL sw = FALSE;
 	static int count = 19;
 
-	(void)pvIssuer;
+	(void)p_context;
 
 	digitalWrite(PIN_LED_L, sw);
 	sw ^= 1;

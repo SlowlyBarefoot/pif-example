@@ -58,11 +58,11 @@ static void _evtGpsReceive(PifGps *pstOwner)
 	}
 }
 
-static void _evtPushSwitchChange(PifSensor* p_owner, SWITCH state, PifSensorValueP p_value, PifIssuerP p_issuer)
+static void _evtPushSwitchChange(PifSensor *p_owner, SWITCH state, PifSensorValueP p_value, PifContext *p_context)
 {
 	(void)p_owner;
 	(void)p_value;
-	(void)p_issuer;
+	(void)p_context;
 
 	if (state) {
 		s_print_data = (s_print_data + 1) % 3;

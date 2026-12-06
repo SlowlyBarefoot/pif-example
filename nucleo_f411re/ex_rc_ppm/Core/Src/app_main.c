@@ -14,10 +14,10 @@ static uint16_t s_value[MAX_CHANNEL];
 static BOOL s_failsafe = FALSE;
 
 
-static void _evtRcPpmReceive(PifRc* p_owner, uint16_t* p_channel, PifIssuerP p_issuer)
+static void _evtRcPpmReceive(PifRc *p_owner, uint16_t *p_channel, PifContext *p_context)
 {
 	int i;
-	PifTask* p_task = (PifTask*)p_issuer;
+	PifTask *p_task = (PifTask*)p_context;
 
 	for (i = 0; i < p_owner->_channel_count; i++) {
 		s_value[i] = p_channel[i];

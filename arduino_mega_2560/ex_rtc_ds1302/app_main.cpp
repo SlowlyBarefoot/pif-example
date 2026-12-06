@@ -88,10 +88,10 @@ static uint32_t _taskShow(PifTask *p_task)
 }
 
 // Logs each correction of pif_datetime by the sync task. 1 is the usual alignment to the tick of the chip.
-static void _evtRtcSync(PifRtc *p_owner, int32_t diff, PifIssuerP p_issuer)
+static void _evtRtcSync(PifRtc *p_owner, int32_t diff, PifContext *p_context)
 {
 	(void)p_owner;
-	(void)p_issuer;
+	(void)p_context;
 
 	pifLog_Printf(LT_INFO, "RTC sync: %ld sec", (long)diff);
 }

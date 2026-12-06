@@ -64,11 +64,11 @@ void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
 	}
 }
 
-static void evtLedToggle(void *pvIssuer)
+static void evtLedToggle(PifContext *p_context)
 {
 	static BOOL sw = OFF;
 
-	(void)pvIssuer;
+	(void)p_context;
 
     HAL_GPIO_WritePin(LD2_GPIO_Port, LD2_Pin, sw);
 	sw ^= 1;

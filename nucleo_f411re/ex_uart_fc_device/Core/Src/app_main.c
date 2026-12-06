@@ -11,9 +11,9 @@ PifUart g_uart_device;
 static int s_count_down = 0;
 
 
-static void _evtUartTxFlowState(void *p_client, SWITCH state)
+static void _evtUartTxFlowState(PifContext *p_context, SWITCH state)
 {
-	(void)p_client;
+	(void)p_context;
 
 	pifLog_Printf(LT_INFO, "Tx Flow State=%d", state);
 }
@@ -59,11 +59,11 @@ static void _evtLogControlChar(char ch)
 	pifLog_Printf(LT_INFO, "Contorl Char = %x\n", ch);
 }
 
-static BOOL _evtUartParsing(void *p_client, PifActTransportReceive act_receive_data)
+static BOOL _evtUartParsing(PifContext *p_context, PifActTransportReceive act_receive_data)
 {
 	uint8_t data[2] = { 0, 0 };
 
-	(void)p_client;
+	(void)p_context;
 
 	if (!s_count_down) return TRUE;
 	s_count_down = 0;

@@ -38,9 +38,9 @@ static uint16_t s_interval_ms;
 /**
  * @brief Generates the quadrature signal from the 1ms timer interrupt, so that its timing is exact.
  */
-static void _evtGenerate(PifIssuerP p_issuer)
+static void _evtGenerate(PifContext *p_context)
 {
-	(void)p_issuer;
+	(void)p_context;
 
 	if (++s_stage_ms >= kProfile[s_stage].duration) {
 		s_stage_ms = 0;

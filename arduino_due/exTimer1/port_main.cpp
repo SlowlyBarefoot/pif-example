@@ -14,11 +14,11 @@ extern "C" {
 	}
 }
 
-static void evtLedToggle(void *pvIssuer)
+static void evtLedToggle(PifContext *p_context)
 {
 	static BOOL sw = FALSE;
 
-	(void)pvIssuer;
+	(void)p_context;
 
 	digitalWrite(PIN_LED_L, sw);
 	sw ^= 1;

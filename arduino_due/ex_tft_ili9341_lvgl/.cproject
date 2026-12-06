@@ -12,7 +12,7 @@
 				</extensions>
 			</storageModule>
 			<storageModule moduleId="cdtBuildSystem" version="4.0.0">
-				<configuration artifactName="${ProjName}" buildProperties="" cleanCommand="rm -f" description="" id="io.sloeber.core.sketch.0" name="Release" optionalBuildProperties="org.eclipse.cdt.docker.launcher.containerbuild.property.selectedvolumes=,org.eclipse.cdt.docker.launcher.containerbuild.property.volumes=" parent="io.sloeber.core.configuration.release">
+				<configuration artifactName="${ProjName}" buildProperties="" cleanCommand="rm -f" description="" id="io.sloeber.core.sketch.0" name="Release" optionalBuildProperties="org.eclipse.cdt.docker.launcher.containerbuild.property.volumes=,org.eclipse.cdt.docker.launcher.containerbuild.property.selectedvolumes=" parent="io.sloeber.core.configuration.release">
 					<folderInfo id="io.sloeber.core.sketch.0." name="/" resourcePath="">
 						<toolChain id="io.sloeber.core.toolChain.release.1952921459" name="Arduino Toolchain (Sloeber edition)" superClass="io.sloeber.core.toolChain.release">
 							<targetPlatform archList="all" binaryParser="org.eclipse.cdt.core.ELF" id="io.sloeber.targetplatform.1096791734" name="Arduino Target" osList="all" superClass="io.sloeber.targetplatform"/>
@@ -24,7 +24,8 @@
 									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/ex_tft_ili9341_lvgl/core/variant}&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/ex_tft_ili9341_lvgl/libraries/SPI/src}&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;${ProjDirPath}/../../../pif/include&quot;"/>
-									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/ex_tft_ili9341_lvgl/libraries/lv_arduino/src}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/ex_tft_ili9341_lvgl/libraries/lvgl}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/ex_tft_ili9341_lvgl/libraries/lvgl/src}&quot;"/>
 								</option>
 								<inputType id="io.sloeber.compiler.cpp.sketch.input.1091450629" name="CPP source files" superClass="io.sloeber.compiler.cpp.sketch.input"/>
 							</tool>
@@ -35,16 +36,19 @@
 									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/ex_tft_ili9341_lvgl/core/variant}&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/ex_tft_ili9341_lvgl/libraries/SPI/src}&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;${ProjDirPath}/../../../pif/include&quot;"/>
-									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/ex_tft_ili9341_lvgl/libraries/lv_arduino/src}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/ex_tft_ili9341_lvgl/libraries/lvgl}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/ex_tft_ili9341_lvgl/libraries/lvgl/src}&quot;"/>
 								</option>
 								<inputType id="io.sloeber.compiler.c.sketch.input.69914237" name="C Source Files" superClass="io.sloeber.compiler.c.sketch.input"/>
 							</tool>
 							<tool id="io.sloeber.tool.sketch.compiler.s.571118575" name="Arduino Assembler" superClass="io.sloeber.tool.sketch.compiler.s">
 								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="io.sloeber.compiler.asm.sketch.option.incpath.552966713" name="Include Paths (-I)" superClass="io.sloeber.compiler.asm.sketch.option.incpath" valueType="includePath">
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/ex_tft_ili9341_lvgl}&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/ex_tft_ili9341_lvgl/core/core}&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/ex_tft_ili9341_lvgl/core/variant}&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/ex_tft_ili9341_lvgl/libraries/SPI/src}&quot;"/>
-									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/ex_tft_ili9341_lvgl/libraries/lv_arduino/src}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/ex_tft_ili9341_lvgl/libraries/lvgl}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/ex_tft_ili9341_lvgl/libraries/lvgl/src}&quot;"/>
 								</option>
 								<inputType id="io.sloeber.compiler.S.sketch.input.1408180956" name="Assembly source files" superClass="io.sloeber.compiler.S.sketch.input"/>
 							</tool>
@@ -85,7 +89,7 @@
 						</toolChain>
 					</folderInfo>
 					<sourceEntries>
-						<entry excluding="libraries/lvgl/zephyr|libraries/lvgl/xmls|libraries/lvgl/libs|libraries/lvgl/configs|libraries/lv_examples/scripts|libraries/lv_examples/docs|libraries/lvgl/scripts|libraries/lvgl/env_support|libraries/lvgl/docs|libraries/lvgl/demos|libraries/?*/**/?xamples/**|libraries/?*/**/?xtras/**|libraries/?*/**/test*/**|libraries/?*/**/third-party/**|libraries/**/._*|libraries/?*/utility/*/*" flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name=""/>
+						<entry excluding="libraries/lvgl/src/debugging|libraries/lvgl/src/draw/convert/helium|libraries/lvgl/src/draw/convert/neon|libraries/lvgl/src/draw/dma2d|libraries/lvgl/src/draw/espressif|libraries/lvgl/src/draw/eve|libraries/lvgl/src/draw/nanovg|libraries/lvgl/src/draw/nema_gfx|libraries/lvgl/src/draw/nxp|libraries/lvgl/src/draw/opengles|libraries/lvgl/src/draw/renesas|libraries/lvgl/src/draw/sdl|libraries/lvgl/src/draw/snapshot|libraries/lvgl/src/draw/sw/blend/helium|libraries/lvgl/src/draw/sw/blend/neon|libraries/lvgl/src/draw/sw/blend/riscv_v|libraries/lvgl/src/draw/vg_lite|libraries/lvgl/src/drivers|libraries/lvgl/src/font/font_manager|libraries/lvgl/src/font/imgfont|libraries/lvgl/src/libs/FT800-FT813|libraries/lvgl/src/libs/barcode|libraries/lvgl/src/libs/bmp|libraries/lvgl/src/libs/ffmpeg|libraries/lvgl/src/libs/freetype|libraries/lvgl/src/libs/fsdrv|libraries/lvgl/src/libs/gif|libraries/lvgl/src/libs/gltf|libraries/lvgl/src/libs/gstreamer|libraries/lvgl/src/libs/libjpeg_turbo|libraries/lvgl/src/libs/libpng|libraries/lvgl/src/libs/libwebp|libraries/lvgl/src/libs/lodepng|libraries/lvgl/src/libs/lz4|libraries/lvgl/src/libs/nanovg|libraries/lvgl/src/libs/qrcode|libraries/lvgl/src/libs/rle|libraries/lvgl/src/libs/rlottie|libraries/lvgl/src/libs/svg|libraries/lvgl/src/libs/thorvg|libraries/lvgl/src/libs/tiny_ttf|libraries/lvgl/src/libs/tjpgd|libraries/lvgl/src/libs/vg_lite_driver|libraries/lvgl/src/others|libraries/lvgl/src/stdlib/clib|libraries/lvgl/src/stdlib/micropython|libraries/lvgl/src/stdlib/rtthread|libraries/lvgl/src/stdlib/uefi|libraries/lvgl/src/widgets/3dtexture|libraries/lvgl/src/widgets/gif|libraries/lvgl/src/widgets/ime|libraries/lvgl/src/widgets/lottie|libraries/lvgl/src/widgets/objx_templ|libraries/lvgl/src/widgets/property|libraries/lvgl/zephyr|libraries/lvgl/xmls|libraries/lvgl/libs|libraries/lvgl/configs|libraries/lv_examples/scripts|libraries/lv_examples/docs|libraries/lvgl/scripts|libraries/lvgl/env_support|libraries/lvgl/docs|libraries/lvgl/demos|libraries/?*/**/?xamples/**|libraries/?*/**/?xtras/**|libraries/?*/**/test*/**|libraries/?*/**/third-party/**|libraries/**/._*|libraries/?*/utility/*/*" flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name=""/>
 					</sourceEntries>
 				</configuration>
 			</storageModule>

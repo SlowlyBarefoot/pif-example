@@ -13,9 +13,9 @@ static void _fnSequenceStart(PifSequence *p_owner);
 static void _fnSequenceStop(PifSequence *p_owner);
 
 
-static void _evtPushSwitchChange(PifSensor *p_owner, SWITCH state, PifSensorValueP p_value, PifIssuerP p_issuer)
+static void _evtPushSwitchChange(PifSensor *p_owner, SWITCH state, PifSensorValueP p_value, PifContext *p_context)
 {
-	TestStruct *p_test = (TestStruct*)p_issuer;
+	TestStruct *p_test = (TestStruct*)p_context;
 
 	(void)p_owner;
 	(void)p_value;
@@ -25,11 +25,11 @@ static void _evtPushSwitchChange(PifSensor *p_owner, SWITCH state, PifSensorValu
 	}
 }
 
-static void _evtPushSwitchCollectChange(PifSensor *p_owner, SWITCH state, PifSensorValueP p_value, PifIssuerP p_issuer)
+static void _evtPushSwitchCollectChange(PifSensor *p_owner, SWITCH state, PifSensorValueP p_value, PifContext *p_context)
 {
 	(void)p_owner;
 	(void)p_value;
-	(void)p_issuer;
+	(void)p_context;
 
 	if (state) {
 		if (!pifCollectSignal_IsCollecting()) {

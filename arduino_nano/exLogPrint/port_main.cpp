@@ -16,11 +16,11 @@ static uint16_t actLogSendData(PifUart *p_uart, uint8_t *pucBuffer, uint16_t usS
     return Serial.write((char *)pucBuffer, usSize);
 }
 
-static void evtLedToggle(void *pvIssuer)
+static void evtLedToggle(PifContext *p_context)
 {
 	static BOOL sw = FALSE;
 
-	(void)pvIssuer;
+	(void)p_context;
 
 	digitalWrite(PIN_LED_L, sw);
 	sw ^= 1;

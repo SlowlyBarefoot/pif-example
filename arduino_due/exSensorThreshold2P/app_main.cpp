@@ -10,9 +10,9 @@ PifSensorThreshold g_sensor;
 PifTimerManager g_timer_1ms;
 
 
-static void _evtSensorThreshold(PifSensor* p_owner, SWITCH state, PifSensorValueP p_value, PifIssuerP p_issuer)
+static void _evtSensorThreshold(PifSensor *p_owner, SWITCH state, PifSensorValueP p_value, PifContext *p_context)
 {
-	(void)p_issuer;
+	(void)p_context;
 
 	pifLog_Printf(LT_INFO, "Sensor: DC:%u S:%u V:%ld", p_owner->_id, state, (long)*(int32_t*)p_value);
 }
