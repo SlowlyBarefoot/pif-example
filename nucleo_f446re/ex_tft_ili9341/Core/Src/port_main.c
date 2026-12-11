@@ -289,15 +289,27 @@ static BOOL actPen(void)
 	return !HAL_GPIO_ReadPin(PEN_GPIO_Port, PEN_Pin);
 }
 
-static void actTransfer(PifSpiDevice *p_owner, uint8_t* p_write, uint8_t* p_read, size_t size)
+// The chip select of the touch controller: two pins, and the one nearer the chip goes low first and
+// high last. pif_spi drives it around a frame; what goes inside one is the register device's to say.
+static void actSpiSelect(PifSpiDevice *p_owner, BOOL select)
 {
 	(void)p_owner;
 
-	HAL_GPIO_WritePin(T_CS_GPIO_Port, T_CS_Pin, OFF);
-	HAL_GPIO_WritePin(T_NSS_GPIO_Port, T_NSS_Pin, OFF);
-	HAL_SPI_TransmitReceive(&hspi2, p_write, p_read, size, 10);
-	HAL_GPIO_WritePin(T_NSS_GPIO_Port, T_NSS_Pin, ON);
-	HAL_GPIO_WritePin(T_CS_GPIO_Port, T_CS_Pin, ON);
+	if (select) {
+		HAL_GPIO_WritePin(T_CS_GPIO_Port, T_CS_Pin, OFF);
+		HAL_GPIO_WritePin(T_NSS_GPIO_Port, T_NSS_Pin, OFF);
+	}
+	else {
+		HAL_GPIO_WritePin(T_NSS_GPIO_Port, T_NSS_Pin, ON);
+		HAL_GPIO_WritePin(T_CS_GPIO_Port, T_CS_Pin, ON);
+	}
+}
+
+static BOOL actTransfer(PifSpiPort *p_owner, const uint8_t *p_write, uint8_t *p_read, size_t size)
+{
+	(void)p_owner;
+
+	return HAL_SPI_TransmitReceive(&hspi2, (uint8_t *)p_write, p_read, size, 10) == HAL_OK;
 }
 
 #endif
@@ -338,7 +350,8 @@ BOOL portSetup()
 	if (!pifIli9341_Init(&g_ili9341, PIF_ID_AUTO, ILI9341_IF_MCU_16BIT_I)) return FALSE;
 	g_ili9341.parent.act_backlight = actLcdBackLight;
 
-	if (!pifSpiPort_Init(&g_spi_port, PIF_ID_AUTO, 1, 16)) return FALSE;
+	if (!pifSpiPort_Init(&g_spi_port, PIF_ID_AUTO, 1)) return FALSE;
+	g_spi_port.act_select = actSpiSelect;
 	g_spi_port.act_transfer = actTransfer;
 
 	if (!pifTsc2046_Init(&g_tsc2046, PIF_ID_AUTO, &g_ili9341.parent, 3761, 229, 3899, 420, &g_spi_port, NULL, actPen)) return FALSE;

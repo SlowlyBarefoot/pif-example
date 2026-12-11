@@ -89,6 +89,7 @@ static void evtLedToggle(PifContext *p_context)
 
 #if SD_BUS == SD_BUS_SPI
 
+#include "communication/pif_spi.h"
 #include "storage/pif_sd_spi.h"
 
 
@@ -99,37 +100,35 @@ static void evtLedToggle(PifContext *p_context)
 #define SD_SPI_CS_PORT			GPIOB
 #define SD_SPI_CS_PIN			GPIO_PIN_12
 
-/* SPI2 sits on APB1, which runs at 42MHz here. /128 gives 328kHz, under the 400kHz a card takes until it has
- * been identified; /2 gives 21MHz, the fastest step at or below the 25MHz of its default speed mode. */
-#define SD_SPI_SLOW				SPI_BAUDRATEPRESCALER_128
-#define SD_SPI_FAST				SPI_BAUDRATEPRESCALER_2
-
 #define SD_SPI_TIMEOUT			100		/**< Longest one HAL transfer may take, in ms */
 #define SD_SPI_FILL_CHUNK		64		/**< Bytes of 0xFF sent at a time when the card is only being clocked */
 
 
+static PifSpiPort s_spi;					/* the bus, with the card the only thing on it */
 static PifSdSpi s_sd;
 static BOOL s_ready;
 static uint8_t s_fill[SD_SPI_FILL_CHUNK];	/* all 0xFF */
 
 
-static void _actSelect(PifSdSpi *p_owner, BOOL select)
+static void _actSelect(PifSpiDevice *p_owner, BOOL select)
 {
 	(void)p_owner;
 
 	HAL_GPIO_WritePin(SD_SPI_CS_PORT, SD_SPI_CS_PIN, select ? GPIO_PIN_RESET : GPIO_PIN_SET);
 }
 
-static void _actTransfer(PifSdSpi *p_owner, const uint8_t *p_write, uint8_t *p_read, size_t size)
+static BOOL _actTransfer(PifSpiPort *p_owner, const uint8_t *p_write, uint8_t *p_read, size_t size)
 {
 	uint16_t n;
 
 	(void)p_owner;
 
 	if (p_write) {
-		if (p_read) HAL_SPI_TransmitReceive(&hspi2, (uint8_t *)p_write, p_read, (uint16_t)size, SD_SPI_TIMEOUT);
-		else HAL_SPI_Transmit(&hspi2, (uint8_t *)p_write, (uint16_t)size, SD_SPI_TIMEOUT);
-		return;
+		if (p_read) {
+			return HAL_SPI_TransmitReceive(&hspi2, (uint8_t *)p_write, p_read, (uint16_t)size,
+					SD_SPI_TIMEOUT) == HAL_OK;
+		}
+		return HAL_SPI_Transmit(&hspi2, (uint8_t *)p_write, (uint16_t)size, SD_SPI_TIMEOUT) == HAL_OK;
 	}
 
 	/* Nothing to send: the card is clocked with 0xFF bytes, which HAL_SPI_Receive() would not put out by
@@ -137,26 +136,41 @@ static void _actTransfer(PifSdSpi *p_owner, const uint8_t *p_write, uint8_t *p_r
 	while (size) {
 		n = size > SD_SPI_FILL_CHUNK ? SD_SPI_FILL_CHUNK : (uint16_t)size;
 		if (p_read) {
-			HAL_SPI_TransmitReceive(&hspi2, s_fill, p_read, n, SD_SPI_TIMEOUT);
+			if (HAL_SPI_TransmitReceive(&hspi2, s_fill, p_read, n, SD_SPI_TIMEOUT) != HAL_OK) return FALSE;
 			p_read += n;
 		}
-		else HAL_SPI_Transmit(&hspi2, s_fill, n, SD_SPI_TIMEOUT);
+		else if (HAL_SPI_Transmit(&hspi2, s_fill, n, SD_SPI_TIMEOUT) != HAL_OK) return FALSE;
 		size -= n;
 	}
+	/* A port that says the bytes did not move gets pif_spi's E_TRANSFER_FAILED, so a bus that timed out is
+	 * told apart from a card that answered nothing. */
+	return TRUE;
 }
 
-static void _actSetClock(PifSdSpi *p_owner, BOOL fast)
+/**
+ * The clock the device asked for, as the nearest prescaler at or below it. pif_spi calls this with the chip
+ * select high, which is where the peripheral may be re-initialised.
+ *
+ * SPI2 sits on APB1, 42MHz here: the card asks for 400kHz while it starts and gets /128, 328kHz, and asks for
+ * 25MHz afterwards and gets /2, 21MHz.
+ */
+static void _actSetup(PifSpiDevice *p_owner)
 {
-	(void)p_owner;
+	uint32_t pclk = HAL_RCC_GetPCLK1Freq();
+	uint32_t div = 2, br = 0;
 
-	hspi2.Init.BaudRatePrescaler = fast ? SD_SPI_FAST : SD_SPI_SLOW;
+	while (br < 7 && pclk / div > p_owner->_hz) {
+		div <<= 1;
+		br++;
+	}
+	hspi2.Init.BaudRatePrescaler = br << SPI_CR1_BR_Pos;
 	HAL_SPI_Init(&hspi2);
 }
 
 /**
- * What the card needs beyond the SPI port CubeMX has already set up: the chip select released, and the slow
- * clock a card takes until it has been identified. The .ioc asks MX_SPI2_Init() for 21MHz, which is the right
- * speed afterwards but far too fast for CMD0, so the prescaler goes back here before a byte is sent.
+ * What the bus needs beyond the SPI port CubeMX has already set up: the chip select released, and the buffer
+ * of 0xFF the card is clocked with. The prescaler the .ioc asks MX_SPI2_Init() for does not matter: _actSetup()
+ * puts the right one there before the first byte goes out.
  */
 static BOOL _spiSetup(void)
 {
@@ -164,15 +178,18 @@ static BOOL _spiSetup(void)
 
 	HAL_GPIO_WritePin(SD_SPI_CS_PORT, SD_SPI_CS_PIN, GPIO_PIN_SET);
 
-	hspi2.Init.BaudRatePrescaler = SD_SPI_SLOW;
-	return HAL_SPI_Init(&hspi2) == HAL_OK;
+	if (!pifSpiPort_Init(&s_spi, PIF_ID_AUTO, 1)) return FALSE;
+	s_spi.act_select = _actSelect;
+	s_spi.act_transfer = _actTransfer;
+	s_spi.act_setup = _actSetup;
+	return TRUE;
 }
 
 PifSd *boardSdGetCard(void)
 {
 	if (!s_ready) {
 		if (!_spiSetup()) return NULL;
-		s_ready = pifSdSpi_Init(&s_sd, PIF_ID_AUTO, _actSelect, _actTransfer, _actSetClock);
+		s_ready = pifSdSpi_Init(&s_sd, PIF_ID_AUTO, &s_spi, NULL);
 		if (!s_ready) return NULL;
 	}
 	return &s_sd.parent;
@@ -334,8 +351,13 @@ static BOOL _actCommand(PifSdSdio *p_owner, uint8_t cmd, uint32_t arg, PifSdioRe
 
 /**
  * @fn _waitCardReady
- * @brief CMD13 until the card is back in the transfer state. A card that has taken a sector may still be
- *        programming it, and pifSd_Write() promises its caller that the sector is stored when it returns.
+ * @brief CMD13 until the card is in the transfer state, which is where a transfer may start.
+ *
+ * A card that has taken a sector goes on programming it, and nothing may go over the data lines until it is
+ * done. _block() waits here before its command rather than after its transfer, so the last sector of a write
+ * is left with the card and the bus is free while it stores it. That is what write_no_wait tells pif_sd_sdio:
+ * it waits for the card itself where pifSd_Write() was asked for, and hands it to pifSd_IsBusy() where
+ * pifSd_StartWrite() was, which is how a task writes a sector without being held for the card.
  */
 static BOOL _waitCardReady(PifSdSdio *p_owner, uint16_t timeout_ms)
 {
@@ -386,6 +408,10 @@ static BOOL _block(PifSdSdio *p_owner, uint32_t sector, uint8_t *p_read, const u
 	 * hands over an aligned buffer, so the byte path below is the exception, kept for when it does not. */
 	uint32_t *p_rword = ((uintptr_t)p_read & 3) ? NULL : (uint32_t *)p_read;
 	const uint32_t *p_wword = ((uintptr_t)p_write & 3) ? NULL : (const uint32_t *)p_write;
+
+	/* A card still storing the sector of a write before this one takes no command over the data lines, so it
+	 * is waited for here, at the start. The transfer below then ends without waiting for anything. */
+	if (!_waitCardReady(p_owner, p_sd->write_timeout)) return FALSE;
 
 	dctrl = SDIO_DCTRL_DTEN | ((uint32_t)9 << SDIO_DCTRL_DBLOCKSIZE_Pos) | (p_read ? SDIO_DCTRL_DTDIR : 0);
 	SDIO->ICR = SD_STA_DATA_CLEAR;
@@ -500,7 +526,7 @@ check_time:
 	SDIO->ICR = SD_STA_DATA_CLEAR;
 	SDIO->DCTRL = 0;
 
-	return p_read ? TRUE : _waitCardReady(p_owner, p_sd->write_timeout);
+	return TRUE;		/* the card stores a written sector from here on, with the bus free */
 }
 
 /* A sector at a time, which keeps this example to what can be read straight off the reference manual. CMD18
@@ -571,6 +597,7 @@ PifSd *boardSdGetCard(void)
 		if (!s_ready) return NULL;
 		s_sd.use_4bit = SD_SDIO_DATA_LINES == 4;
 		s_sd.clock_hz = SD_SDIO_CARD_CLOCK;
+		s_sd.write_no_wait = TRUE;		/* _block() waits for the card before a transfer, not after one */
 	}
 	return &s_sd.parent;
 }

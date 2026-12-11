@@ -49,6 +49,19 @@ static void actLedLState(PifId id, uint32_t state)
 }
 
 /**
+/**
+ * @fn _actRc522Select
+ * @brief The chip select of the MFRC522. pif_spi holds it low from the first byte of a frame to the last:
+ *        the chip answers a read one byte late, so a frame that is cut in two loses the answer.
+ */
+static void _actRc522Select(PifSpiDevice *p_owner, BOOL select)
+{
+	(void)p_owner;
+
+	digitalWrite(RC522_CS_PIN, select ? LOW : HIGH);
+}
+
+/**
  * @fn _actRc522Transfer
  * @brief Drives SPI0 through the Arduino SPI library for pif_rc522_spi, which builds the address byte of
  *        the chip and repeats it the way a multi byte read of the MFRC522 wants.
@@ -56,21 +69,18 @@ static void actLedLState(PifId id, uint32_t state)
  * Nothing but an SPI port and two free pins is needed, and every line is on a header, so this works on a Due
  * as it comes.
  */
-static void _actRc522Transfer(PifSpiDevice *p_owner, uint8_t *p_write, uint8_t *p_read, size_t size)
+static BOOL _actRc522Transfer(PifSpiPort *p_owner, const uint8_t *p_write, uint8_t *p_read, size_t size)
 {
 	size_t i;
 	uint8_t in;
 
 	(void)p_owner;
 
-	// One frame, chip select low from the first byte to the last: the MFRC522 answers a read one byte late,
-	// so a frame that is cut in two loses the answer.
-	digitalWrite(RC522_CS_PIN, LOW);
 	for (i = 0; i < size; i++) {
 		in = SPI.transfer(p_write ? p_write[i] : 0x00);
 		if (p_read) p_read[i] = in;
 	}
-	digitalWrite(RC522_CS_PIN, HIGH);
+	return TRUE;
 }
 
 static void _actRc522Reset(SWITCH state)
@@ -103,9 +113,9 @@ PifRc522 *boardRc522Get(void)
 	SPI.setClockDivider(RC522_SPI_DIV);
 
 	if (!pifSpiPort_Init(&s_rc522_port, PIF_ID_AUTO, 1)) return NULL;
+	s_rc522_port.act_select = _actRc522Select;
 	s_rc522_port.act_transfer = _actRc522Transfer;
-
-	// This resets the chip and sets it up, so it holds the CPU for some tens of ms.
+	// This adds the chip to the port, resets it and sets it up, so it holds the CPU for some tens of ms.
 	if (!pifRc522Spi_Init(&s_rc522, PIF_ID_AUTO, &s_rc522_port, NULL, NULL)) return NULL;
 	// Set after the init, which clears the instance: from here on a reset is the hard one.
 	s_rc522.act_reset = _actRc522Reset;

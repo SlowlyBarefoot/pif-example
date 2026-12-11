@@ -1,6 +1,7 @@
 #include "ex_sd.h"
 #include "app_port.h"
 
+#include "communication/pif_spi.h"
 #include "storage/pif_sd_spi.h"
 
 #include <SPI.h>
@@ -14,13 +15,13 @@
 /// confused with one of the hardware chip selects the SPI library drives (D4, D10, D52 and pin 78).
 #define SD_SPI_CS_PIN			9
 
-/// The SPI clock of the Due is MCK / divider with MCK at 84MHz. 210 gives 400kHz, which is the fastest a card
-/// takes until it has been identified; 4 gives 21MHz, the fastest step at or below the 25MHz a card takes in
-/// its default speed mode.
-#define SD_SPI_DIV_SLOW			210
-#define SD_SPI_DIV_FAST			4
+/// The SPI clock of the Due is MCK / divider with MCK at 84MHz, so _actSdSetup() divides. The card asks for
+/// 400kHz while it starts, which is 210, and for 25MHz afterwards, which rounds up to 4: 21MHz, the fastest
+/// step at or below the 25MHz a card takes in its default speed mode.
+#define SD_SPI_DIV_MAX			255
 
 
+static PifSpiPort s_spi;			// the bus, with the card the only thing on it
 static PifSdSpi s_sd;
 static BOOL s_sd_ready;
 
@@ -39,7 +40,7 @@ static void actLedLState(PifId id, uint32_t state)
 	digitalWrite(PIN_LED_L, state & 1);
 }
 
-static void _actSdSelect(PifSdSpi *p_owner, BOOL select)
+static void _actSdSelect(PifSpiDevice *p_owner, BOOL select)
 {
 	(void)p_owner;
 
@@ -55,7 +56,7 @@ static void _actSdSelect(PifSdSpi *p_owner, BOOL select)
  * this works on a Due as it comes. It holds the CPU while the card works, which is what the pifSd_ functions
  * say they do.
  */
-static void _actSdTransfer(PifSdSpi *p_owner, const uint8_t *p_write, uint8_t *p_read, size_t size)
+static BOOL _actSdTransfer(PifSpiPort *p_owner, const uint8_t *p_write, uint8_t *p_read, size_t size)
 {
 	size_t i;
 	uint8_t in;
@@ -67,13 +68,19 @@ static void _actSdTransfer(PifSdSpi *p_owner, const uint8_t *p_write, uint8_t *p
 		in = SPI.transfer(p_write ? p_write[i] : 0xFF);
 		if (p_read) p_read[i] = in;
 	}
+	// SPI.transfer() cannot fail, and it says nothing of the card: what came back is all there is to go by.
+	return TRUE;
 }
 
-static void _actSdSetClock(PifSdSpi *p_owner, BOOL fast)
+/// The clock the device asked for, as the smallest divider that is not faster than it. pif_spi calls this
+/// with the chip select high.
+static void _actSdSetup(PifSpiDevice *p_owner)
 {
-	(void)p_owner;
+	uint32_t div = ((uint32_t)F_CPU + p_owner->_hz - 1) / p_owner->_hz;
 
-	SPI.setClockDivider(fast ? SD_SPI_DIV_FAST : SD_SPI_DIV_SLOW);
+	if (div < 1) div = 1;
+	if (div > SD_SPI_DIV_MAX) div = SD_SPI_DIV_MAX;
+	SPI.setClockDivider((uint8_t)div);
 }
 
 extern "C" {
@@ -93,8 +100,14 @@ PifSd *boardSdGetCard(void)
 		SPI.begin();
 		SPI.setBitOrder(MSBFIRST);
 		SPI.setDataMode(SPI_MODE0);
-		SPI.setClockDivider(SD_SPI_DIV_SLOW);
-		s_sd_ready = pifSdSpi_Init(&s_sd, PIF_ID_AUTO, _actSdSelect, _actSdTransfer, _actSdSetClock);
+
+		// The divider the library is left on does not matter: _actSdSetup() puts the right one there before
+		// the first byte goes out.
+		if (!pifSpiPort_Init(&s_spi, PIF_ID_AUTO, 1)) return NULL;
+		s_spi.act_select = _actSdSelect;
+		s_spi.act_transfer = _actSdTransfer;
+		s_spi.act_setup = _actSdSetup;
+		s_sd_ready = pifSdSpi_Init(&s_sd, PIF_ID_AUTO, &s_spi, NULL);
 		if (!s_sd_ready) return NULL;
 	}
 	return &s_sd.parent;

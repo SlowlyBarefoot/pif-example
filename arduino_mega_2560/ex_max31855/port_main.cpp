@@ -24,33 +24,26 @@ static void actLedLState(PifId id, uint32_t state)
 	digitalWrite(PIN_LED_L, state & 1);
 }
 
-static void actTransfer(PifSpiDevice *p_owner, uint8_t* p_write, uint8_t* p_read, size_t size)
+// The chip select of the thermocouple interface, which pif_spi drives around a frame.
+static void actSpiSelect(PifSpiDevice *p_owner, BOOL select)
+{
+	(void)p_owner;
+
+	digitalWrite(SS, select ? FALSE : TRUE);
+}
+
+static BOOL actTransfer(PifSpiPort *p_owner, const uint8_t *p_write, uint8_t *p_read, size_t size)
 {
 	uint16_t i;
+	uint8_t in;
 
 	(void)p_owner;
 
-	digitalWrite(SS, FALSE);
-	if (p_write) {
-		if (p_read) {
-			for (i = 0; i < size; i++) {
-				p_read[i] = SPI.transfer(p_write[i]);
-			}
-		}
-		else {
-			for (i = 0; i < size; i++) {
-				SPI.transfer(p_write[i]);
-			}
-		}
+	for (i = 0; i < size; i++) {
+		in = SPI.transfer(p_write ? p_write[i] : 0xFF);
+		if (p_read) p_read[i] = in;
 	}
-	else {
-		if (p_read) {
-			for (i = 0; i < size; i++) {
-				p_read[i] = SPI.transfer(0);
-			}
-		}
-	}
-	digitalWrite(SS, TRUE);
+	return TRUE;
 }
 
 static void sysTickHook()
@@ -87,8 +80,9 @@ BOOL portSetup()
 	if (!pifLog_AttachUart(&s_uart_log, 256)) return FALSE;										// 256bytes
 
     if (!pifSpiPort_Init(&g_spi_port, PIF_ID_AUTO, 1)) return FALSE;
+    g_spi_port.act_select = actSpiSelect;
     g_spi_port.act_transfer = actTransfer;
 
-    if (!pifLed_Init(&g_led_l, PIF_ID_AUTO, 1, actLedLState)) return FALSE;
+	if (!pifLed_Init(&g_led_l, PIF_ID_AUTO, 1, actLedLState)) return FALSE;
     return TRUE;
 }

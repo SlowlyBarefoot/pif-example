@@ -318,19 +318,34 @@ static BOOL actPen()
 	return !digitalRead(PIN_TS_PEN);
 }
 
-static void actTransfer(PifSpiDevice *p_owner, uint8_t* p_write, uint8_t* p_read, size_t size)
+// The chip select of the touch controller. pif_spi drives it around a frame, and what goes inside one
+// is the register device's to say.
+static void actSpiSelect(PifSpiDevice *p_owner, BOOL select)
+{
+	(void)p_owner;
+
+	if (select) {
+		digitalWrite(PIN_TS_CS, FALSE);
+		digitalWrite(SS, FALSE);
+	}
+	else {
+		digitalWrite(SS, TRUE);
+		digitalWrite(PIN_TS_CS, TRUE);
+	}
+}
+
+static BOOL actTransfer(PifSpiPort *p_owner, const uint8_t *p_write, uint8_t *p_read, size_t size)
 {
 	uint16_t i;
+	uint8_t in;
 
 	(void)p_owner;
 
-	digitalWrite(PIN_TS_CS, FALSE);
-	digitalWrite(SS, FALSE);
 	for (i = 0; i < size; i++) {
-		p_read[i] = SPI.transfer(p_write[i]);
+		in = SPI.transfer(p_write ? p_write[i] : 0xFF);
+		if (p_read) p_read[i] = in;
 	}
-	digitalWrite(SS, TRUE);
-	digitalWrite(PIN_TS_CS, TRUE);
+	return TRUE;
 }
 
 #endif
@@ -442,9 +457,10 @@ BOOL portSetup()
     g_ili9341.parent.act_backlight = actLcdBackLight;
 
     if (!pifSpiPort_Init(&g_spi_port, PIF_ID_AUTO, 1)) return FALSE;
+    g_spi_port.act_select = actSpiSelect;
     g_spi_port.act_transfer = actTransfer;
 
-    if (!pifTsc2046_Init(&g_tsc2046, PIF_ID_AUTO, &g_ili9341.parent, 3761, 229, 3899, 420, &g_spi_port, NULL, actPen)) return FALSE;
+	if (!pifTsc2046_Init(&g_tsc2046, PIF_ID_AUTO, &g_ili9341.parent, 3761, 229, 3899, 420, &g_spi_port, NULL, actPen)) return FALSE;
     if (!pifIli9341_AttachActParallel(&g_ili9341, actLcdReset, actLcdChipSelect, actLcdReadCmd, actLcdWriteCmd, actLcdWriteData, actLcdWriteRepeat)) return FALSE;
 #endif
     pifIli9341_Setup(&g_ili9341, lcd_setup, lcd_rotation);
