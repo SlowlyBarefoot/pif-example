@@ -1,8 +1,5 @@
 eclipse.preferences.version=1
 environment/project/io.sloeber.core.toolChain.release.1793277493.1362004174/append=true
 environment/project/io.sloeber.core.toolChain.release.1793277493.1362004174/appendContributed=true
-environment/project/io.sloeber.core.toolChain.release.1793277493/PATH/delimiter=;
-environment/project/io.sloeber.core.toolChain.release.1793277493/PATH/operation=replace
-environment/project/io.sloeber.core.toolChain.release.1793277493/PATH/value=${A.COMPILER.PATH}${PathDelimiter}${A.BUILD.GENERIC.PATH}${PathDelimiter}${SystemRoot}\\system32${PathDelimiter}${SystemRoot}${PathDelimiter}${SystemRoot}\\system32\\Wbem${PathDelimiter}${sloeber_path_extension}
 environment/project/io.sloeber.core.toolChain.release.1793277493/append=true
 environment/project/io.sloeber.core.toolChain.release.1793277493/appendContributed=true

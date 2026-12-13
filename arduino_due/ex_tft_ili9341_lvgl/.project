@@ -54,7 +54,7 @@
 		<link>
 			<name>libraries/lvgl</name>
 			<type>2</type>
-			<locationURI>ECLIPSE_HOME/arduinoPlugin/libraries/lvgl/9.5.0</locationURI>
+			<locationURI>ECLIPSE_HOME/arduinoPlugin/libraries/lvgl/9.6.0</locationURI>
 		</link>
 		<link>
 			<name>pif/include</name>
