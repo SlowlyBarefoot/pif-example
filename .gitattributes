@@ -1,0 +1,8 @@
+# Store every text file with LF; let each checkout use its platform's endings,
+# so a Windows working tree and a Linux one agree with the same commits.
+* text=auto
+
+# Binary assets that must never be line-ending converted.
+*.bin binary
+*.fzz binary
+*.pdf binary
