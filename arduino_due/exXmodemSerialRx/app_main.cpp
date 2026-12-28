@@ -98,7 +98,7 @@ BOOL appSetup()
     p_task->name = "PushSw";
 	pifSensor_AttachEvtChange(&g_push_switch.parent, _evtPushSwitchChange, &s_xmodem);
 
-    if (!pifXmodem_Init(&s_xmodem, PIF_ID_AUTO, XT_CRC)) return FALSE;
+    if (!pifXmodem_Init(&s_xmodem, PIF_ID_AUTO, XT_CRC, NULL)) return FALSE;
     s_xmodem._p_task->name = "Xmodem";
     pifXmodem_AttachTransport(&s_xmodem, &g_serial.parent);
     pifXmodem_AttachEvtRx(&s_xmodem, _evtXmodemRxReceive, NULL);

@@ -229,7 +229,7 @@ BOOL appSetup()
     g_led_l._p_task->name = "LedL";
     pifLed_SBlinkOn(&g_led_l, 1 << 0);
 
-    if (!pifXmodem_Init(&s_xmodem, PIF_ID_AUTO, XT_CRC)) return FALSE;
+    if (!pifXmodem_Init(&s_xmodem, PIF_ID_AUTO, XT_CRC, NULL)) return FALSE;
     s_xmodem._p_task->name = "Xmodem";
     pifXmodem_AttachEvtRx(&s_xmodem, _evtXmodemRxReceive, _evtXmodemFinish);
 
